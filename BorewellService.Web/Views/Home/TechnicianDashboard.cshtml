@@ -1,0 +1,1720 @@
+@{
+    ViewData["Title"] = "Technician Dashboard";
+}
+
+<style>
+    body {
+        background: #f5f7fb;
+    }
+
+    .page-header {
+        margin-bottom: 35px;
+    }
+
+    .page-label {
+        color: #0d6efd;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: .5px;
+    }
+
+    .stat-card, .request-card, .job-card, .profile-card, .reviews-card, .profile-edit-card {
+        background: #fff;
+        border: 1px solid #e8ebf0;
+        border-radius: 16px;
+        box-shadow: 0 5px 18px rgba(0,0,0,.05);
+    }
+
+    .stat-card {
+        padding: 22px;
+        height: 100%;
+    }
+
+    .stat-icon, .service-icon {
+        background: #eef4ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        font-size: 25px;
+        margin-bottom: 15px;
+    }
+
+    .stat-title {
+        color: #6c757d;
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .stat-value {
+        font-size: 27px;
+        font-weight: 700;
+        color: #172b4d;
+        overflow-wrap: anywhere;
+    }
+
+    .section-title {
+        font-size: 25px;
+        font-weight: 700;
+        color: #172b4d;
+    }
+
+    .request-card, .job-card {
+        padding: 25px;
+    }
+
+    .service-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 14px;
+        font-size: 26px;
+        flex-shrink: 0;
+    }
+
+    .profile-card, .profile-edit-card, .reviews-card {
+        padding: 30px;
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .profile-avatar {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        background: #eef4ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        flex-shrink: 0;
+    }
+
+    .profile-name {
+        font-size: 24px;
+        font-weight: 700;
+        color: #172b4d;
+    }
+
+    .profile-business {
+        color: #6c757d;
+        margin-top: 3px;
+    }
+
+    .profile-item {
+        padding: 18px;
+        background: #f8f9fb;
+        border-radius: 12px;
+        height: 100%;
+    }
+
+    .profile-item-label {
+        color: #6c757d;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .profile-item-value {
+        font-weight: 600;
+        color: #172b4d;
+        overflow-wrap: anywhere;
+    }
+
+    .badge-verified, .online-badge {
+        background: #198754;
+        color: #fff;
+    }
+
+    .loading-box, .empty-box {
+        background: #fff;
+        border: 1px solid #e8ebf0;
+        border-radius: 16px;
+        padding: 40px;
+        text-align: center;
+    }
+
+    .empty-box {
+        border: 1px dashed #cfd5dd;
+        color: #6c757d;
+    }
+
+    .status-badge {
+        background: #e9f2ff;
+        color: #0d6efd;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .amount {
+        font-size: 19px;
+        font-weight: 700;
+        color: #0d6efd;
+    }
+
+    .final-amount {
+        color: #198754;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .job-status {
+        font-size: 13px;
+        color: #6c757d;
+    }
+
+    .status-timeline {
+        display: flex;
+        align-items: center;
+        margin: 20px 0;
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+
+    .timeline-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 85px;
+        position: relative;
+    }
+
+    .timeline-dot {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #e9ecef;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+        z-index: 2;
+    }
+
+    .timeline-step.active .timeline-dot {
+        background: #0d6efd;
+        color: #fff;
+    }
+
+    .timeline-step.completed .timeline-dot {
+        background: #198754;
+        color: #fff;
+    }
+
+    .timeline-label {
+        font-size: 11px;
+        margin-top: 7px;
+        text-align: center;
+        color: #6c757d;
+        font-weight: 600;
+    }
+
+    .timeline-line {
+        height: 2px;
+        background: #dee2e6;
+        width: 35px;
+        margin-top: -25px;
+        flex-shrink: 0;
+    }
+
+        .timeline-line.active {
+            background: #198754;
+        }
+
+    .rating-summary {
+        background: #f8f9fb;
+        border-radius: 14px;
+        padding: 25px;
+        text-align: center;
+        height: 100%;
+    }
+
+    .rating-number {
+        font-size: 42px;
+        font-weight: 700;
+        color: #172b4d;
+    }
+
+    .rating-stars, .review-rating {
+        color: #ffc107;
+        font-size: 22px;
+        letter-spacing: 2px;
+    }
+
+    .review-count, .review-date {
+        color: #6c757d;
+        font-size: 14px;
+    }
+
+    .review-item {
+        padding: 20px;
+        border: 1px solid #e8ebf0;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+        .review-item + .review-item {
+            margin-top: 15px;
+        }
+
+    .review-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: #eef4ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .review-name {
+        font-weight: 700;
+        color: #172b4d;
+    }
+
+    .review-comment {
+        color: #495057;
+        line-height: 1.6;
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .review-rating {
+        font-size: 16px;
+        letter-spacing: 1px;
+    }
+
+    .skill-option {
+        display: block;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 12px 15px;
+        cursor: pointer;
+        transition: .2s;
+        background: #fff;
+    }
+
+        .skill-option:hover {
+            border-color: #0d6efd;
+            background: #f8fbff;
+        }
+
+        .skill-option input {
+            margin-right: 8px;
+        }
+
+        .skill-option.selected {
+            border-color: #0d6efd;
+            background: #eef4ff;
+        }
+
+    .location-box {
+        background: #f8f9fb;
+        border-radius: 12px;
+        padding: 18px;
+    }
+
+    @@media (max-width: 576px) {
+        .profile-card, .profile-edit-card, .reviews-card, .request-card, .job-card {
+            padding: 18px;
+        }
+
+        .page-header {
+            align-items: flex-start !important;
+            gap: 12px;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 21px;
+        }
+    }
+</style>
+
+<div class="container py-5">
+    <div id="accessError" class="alert alert-danger d-none"></div>
+
+    <div id="dashboardContent" class="d-none">
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <div>
+                <div class="page-label">TECHNICIAN PORTAL</div>
+                <h1 class="fw-bold mt-2 mb-2">Technician Dashboard</h1>
+                <p class="text-muted mb-0">Manage service requests, Site Visits, active jobs and your professional profile.</p>
+            </div>
+            <span class="badge online-badge px-3 py-2" id="availabilityBadge">● Online</span>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon">📥</div><div class="stat-title">New Requests</div><div class="stat-value" id="newRequestsCount">0</div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon">🔧</div><div class="stat-title">Active Jobs</div><div class="stat-value" id="activeJobsCount">0</div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon">✅</div><div class="stat-title">Completed Jobs</div><div class="stat-value" id="completedCount">0</div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon">💰</div><div class="stat-title">Total Earnings</div><div class="stat-value" id="earnings">₹0</div></div></div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="section-title mb-0">New Service Requests</h2>
+            <span class="badge bg-primary px-3 py-2" id="newRequestsBadge">0 New</span>
+        </div>
+        <div id="technicianBookings" class="mb-5">
+            <div class="loading-box">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-3 mb-0">Loading service requests...</p>
+            </div>
+        </div>
+
+        <div class="mb-3"><h2 class="section-title">Active Jobs & Site Visits</h2></div>
+        <div id="activeJobsContainer" class="mb-5">
+            <div class="loading-box">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-3 mb-0">Loading active jobs...</p>
+            </div>
+        </div>
+
+        <div class="mb-3"><h2 class="section-title">Professional Profile</h2></div>
+        <div class="profile-card mb-4">
+            <div class="profile-header">
+                <div class="profile-avatar">👨‍🔧</div>
+                <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <div class="profile-name" id="profileBusinessName">Technician</div>
+                        <span class="badge badge-verified" id="profileVerification">Checking...</span>
+                    </div>
+                    <div class="profile-business" id="profileFullName">Technician account</div>
+                </div>
+            </div>
+            <div class="row g-3 mt-2">
+                <div class="col-md-6 col-lg-4"><div class="profile-item"><div class="profile-item-label">Business / Service Provider</div><div class="profile-item-value" id="profileBusiness">-</div></div></div>
+                <div class="col-md-6 col-lg-4"><div class="profile-item"><div class="profile-item-label">Skills & Services</div><div class="profile-item-value" id="profileSkills">-</div></div></div>
+                <div class="col-md-6 col-lg-4"><div class="profile-item"><div class="profile-item-label">Service Area</div><div class="profile-item-value" id="profileArea">-</div></div></div>
+                <div class="col-md-6 col-lg-4"><div class="profile-item"><div class="profile-item-label">Service Radius</div><div class="profile-item-value" id="profileRadius">-</div></div></div>
+                <div class="col-md-6 col-lg-4"><div class="profile-item"><div class="profile-item-label">Customer Rating</div><div class="profile-item-value" id="profileRating">⭐ 0 / 5</div></div></div>
+                <div class="col-md-6 col-lg-4"><div class="profile-item"><div class="profile-item-label">Login Status</div><div class="profile-item-value text-success" id="profileAvailability">● Online</div></div></div>
+            </div>
+        </div>
+
+        <div class="profile-edit-card mb-5">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1">Edit Professional Profile</h4>
+                    <p class="text-muted mb-0">Add your business details, services and service area.</p>
+                </div>
+                <span class="badge bg-primary px-3 py-2">Technician Details</span>
+            </div>
+            <div id="profileSaveMessage" class="alert d-none"></div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Business / Service Provider Name</label>
+                    <input type="text" class="form-control form-control-lg" id="businessNameInput" placeholder="Example: Rajesh Borewell Works">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Service Area</label>
+                    <input type="text" class="form-control form-control-lg" id="serviceAreaInput" placeholder="Example: Kolhapur">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold mb-3">Skills & Services</label>
+                    <div class="row g-2">
+                        <div class="col-md-6 col-lg-4"><label class="skill-option"><input type="checkbox" class="skill-checkbox" value="Borewell Drilling">💧 Borewell Drilling</label></div>
+                        <div class="col-md-6 col-lg-4"><label class="skill-option"><input type="checkbox" class="skill-checkbox" value="Borewell Cleaning">🧹 Borewell Cleaning</label></div>
+                        <div class="col-md-6 col-lg-4"><label class="skill-option"><input type="checkbox" class="skill-checkbox" value="Pump Installation">⚙️ Pump Installation</label></div>
+                        <div class="col-md-6 col-lg-4"><label class="skill-option"><input type="checkbox" class="skill-checkbox" value="Pump Repair">🔧 Pump Repair</label></div>
+                        <div class="col-md-6 col-lg-4"><label class="skill-option"><input type="checkbox" class="skill-checkbox" value="Borewell Inspection">🔍 Borewell Inspection</label></div>
+                        <div class="col-md-6 col-lg-4"><label class="skill-option"><input type="checkbox" class="skill-checkbox" value="Water Level Measurement">📏 Water Level Measurement</label></div>
+                        <div class="col-md-6 col-lg-4"><label class="skill-option"><input type="checkbox" class="skill-checkbox" value="Pipe Installation">🔩 Pipe Installation</label></div>
+                        <div class="col-md-6 col-lg-4"><label class="skill-option"><input type="checkbox" class="skill-checkbox" value="Borewell Maintenance">🛠️ Borewell Maintenance</label></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Service Radius</label>
+                    <div class="input-group input-group-lg">
+                        <input type="number" class="form-control" id="serviceRadiusInput" min="1" max="200" step="1" placeholder="Example: 25">
+                        <span class="input-group-text">KM</span>
+                    </div>
+                    <small class="text-muted">Maximum distance you are willing to travel for a job.</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Service Location</label>
+                    <div class="location-box">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <strong>📍 Current Location</strong>
+                                <div class="small text-muted mt-1" id="locationStatus">Location not selected</div>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary" onclick="getTechnicianLocation()">📍 Use My Location</button>
+                        </div>
+                        <input type="hidden" id="latitudeInput">
+                        <input type="hidden" id="longitudeInput">
+                    </div>
+                </div>
+                <div class="col-12">
+                    <hr>
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-primary btn-lg px-5" id="saveProfileButton" onclick="saveTechnicianProfile()">💾 Save Professional Profile</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <h2 class="section-title mb-1">Customer Reviews & Ratings</h2>
+                <p class="text-muted mb-0">See what customers say about your service.</p>
+            </div>
+            <span class="badge bg-warning text-dark px-3 py-2" id="reviewsCountBadge">0 Reviews</span>
+        </div>
+        <div id="reviewsContainer" class="reviews-card mb-5">
+            <div class="loading-box border-0 shadow-none">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-3 mb-0">Loading customer reviews...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Complete Job Modal -->
+<div class="modal fade" id="completeJobModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Complete Service</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">Enter the actual borewell depth and travel distance.</p>
+                <label class="form-label fw-semibold">Actual Borewell Depth (feet)</label>
+                <input type="number" class="form-control form-control-lg" id="actualDepthInput" min="0.1" step="0.1" placeholder="Example: 450">
+                <label class="form-label fw-semibold mt-3">Travel Distance (KM)</label>
+                <input type="number" class="form-control form-control-lg" id="travelDistanceInput" min="0" step="0.1" placeholder="Enter travel distance">
+                <div class="alert alert-info mt-3 mb-0">
+                    <small>The final bill includes the service base price, depth charge and transportation charge.</small>
+                </div>
+                <input type="hidden" id="completeBookingId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="confirmCompleteJob()">✓ Complete Job</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Site Visit Modal -->
+<div class="modal fade" id="siteVisitModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">📋 Manage Site Visit</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="siteVisitBookingId">
+
+                <label class="form-label fw-semibold">Scheduled Date & Time</label>
+                <input type="datetime-local" class="form-control mb-3" id="siteVisitScheduledDate">
+
+                <label class="form-label fw-semibold">Site Visit Status</label>
+                <select class="form-select mb-3" id="siteVisitStatus">
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Arrived">Arrived</option>
+                    <option value="Completed">Completed</option>
+                </select>
+
+                <label class="form-label fw-semibold">Site Findings</label>
+                <textarea class="form-control mb-3" id="siteVisitFindings" rows="3" placeholder="Describe the borewell site condition and observations"></textarea>
+
+                <label class="form-label fw-semibold">Recommendations</label>
+                <textarea class="form-control mb-3" id="siteVisitRecommendations" rows="3" placeholder="Enter recommended work, depth or technique"></textarea>
+
+                <label class="form-label fw-semibold">Additional Notes</label>
+                <textarea class="form-control mb-3" id="siteVisitNotes" rows="2" placeholder="Additional information"></textarea>
+
+                <label class="form-label fw-semibold">Site Photo URLs</label>
+                <textarea class="form-control" id="siteVisitPhotoUrls" rows="2" placeholder="Paste photo URLs if available"></textarea>
+
+                <div class="alert alert-info mt-3 mb-0">
+                    Record the site observations and recommendations before starting the actual work.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveSiteVisitButton" onclick="saveSiteVisit()">Save Site Visit</button>
+                <button type="button" class="btn btn-success" id="completeSiteVisitButton" onclick="completeSiteVisit()">✓ Complete Site Visit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = "https://localhost:7255";
+
+    document.addEventListener("DOMContentLoaded", checkTechnicianAccess);
+
+    async function checkTechnicianAccess() {
+        const token = sessionStorage.getItem("jwtToken");
+        const userId = sessionStorage.getItem("userId");
+        const role = sessionStorage.getItem("userRole");
+
+        if (!token || !userId) {
+            window.location.href = "/Home/Login";
+            return;
+        }
+
+        if (role !== "Technician") {
+            if (role === "Customer") window.location.href = "/Home/Bookings";
+            else if (role === "Admin") window.location.href = "/Home/AdminDashboard";
+            else logout();
+            return;
+        }
+
+        document.getElementById("dashboardContent").classList.remove("d-none");
+        setTechnicianOnline();
+        await loadTechnicianDashboard();
+        await loadMyTechnicianProfile();
+    }
+
+    function showAccessError(message) {
+        const error = document.getElementById("accessError");
+        error.textContent = message;
+        error.classList.remove("d-none");
+    }
+
+    function setTechnicianOnline() {
+        const badge = document.getElementById("availabilityBadge");
+        badge.textContent = "● Online";
+        badge.className = "badge online-badge px-3 py-2";
+
+        const availability = document.getElementById("profileAvailability");
+        availability.textContent = "● Online";
+        availability.className = "profile-item-value text-success";
+    }
+
+    async function apiFetch(url, options = {}) {
+        const token = sessionStorage.getItem("jwtToken");
+
+        const headers = {
+            "Authorization": "Bearer " + token,
+            "Accept": "application/json",
+            ...(options.headers || {})
+        };
+
+        const response = await fetch(API_URL + url, { ...options, headers });
+
+        if (response.status === 401) {
+            logout();
+            throw new Error("Your session has expired. Please log in again.");
+        }
+
+        return response;
+    }
+
+    async function loadTechnicianDashboard() {
+        try {
+            const userId = sessionStorage.getItem("userId");
+
+            const technicianResponse = await apiFetch("/api/Technicians");
+
+            if (!technicianResponse.ok) {
+                throw new Error("Technician API error: " + technicianResponse.status);
+            }
+
+            const technicians = await technicianResponse.json();
+            const technician = technicians.find(t => Number(t.userId) === Number(userId));
+
+            if (!technician) {
+                throw new Error("Technician profile not found.");
+            }
+
+            displayTechnicianProfile(technician);
+
+            const bookingResponse = await apiFetch("/api/Bookings/technician/" + technician.technicianId);
+
+            if (!bookingResponse.ok) {
+                throw new Error("Booking API error: " + bookingResponse.status);
+            }
+
+            const assignedBookings = await bookingResponse.json();
+
+            const availableResponse = await apiFetch("/api/Bookings/available");
+
+            if (!availableResponse.ok) {
+                throw new Error("Available booking API error: " + availableResponse.status);
+            }
+
+            const availableBookings = await availableResponse.json();
+
+            const bookingMap = new Map();
+
+            [...assignedBookings, ...availableBookings].forEach(b => {
+                bookingMap.set(b.bookingId, b);
+            });
+
+            displayBookings(Array.from(bookingMap.values()));
+            await loadTechnicianReviews(technician.technicianId);
+
+        } catch (error) {
+            console.error(error);
+
+            if (error.message.includes("session has expired")) return;
+
+            document.getElementById("technicianBookings").innerHTML =
+                `<div class="alert alert-danger"><strong>Unable to load technician data.</strong><br><small>${escapeHtml(error.message)}</small></div>`;
+
+            document.getElementById("activeJobsContainer").innerHTML =
+                `<div class="alert alert-danger">${escapeHtml(error.message)}</div>`;
+
+            document.getElementById("reviewsContainer").innerHTML =
+                `<div class="alert alert-danger">Unable to load customer reviews.</div>`;
+        }
+    }
+
+    function displayTechnicianProfile(technician) {
+        const user = technician.user || {};
+
+        document.getElementById("profileBusinessName").textContent = technician.businessName || "Independent Technician";
+        document.getElementById("profileBusiness").textContent = technician.businessName || "Independent Technician";
+        document.getElementById("profileFullName").textContent = user.fullName || "Technician Account";
+        document.getElementById("profileSkills").textContent = technician.skills || "Services not specified";
+        document.getElementById("profileArea").textContent = technician.serviceArea || "Service area not specified";
+        document.getElementById("profileRadius").textContent = (technician.serviceRadiusKm || 0) + " KM";
+        document.getElementById("profileRating").textContent = "⭐ " + Number(technician.rating || 0).toFixed(1) + " / 5";
+
+        const verification = document.getElementById("profileVerification");
+
+        if (technician.isVerified) {
+            verification.textContent = "Verified Technician";
+            verification.className = "badge badge-verified";
+        } else {
+            verification.textContent = "Verification Pending";
+            verification.className = "badge bg-warning text-dark";
+        }
+
+        setTechnicianOnline();
+    }
+
+    async function loadTechnicianReviews(technicianId) {
+        const container = document.getElementById("reviewsContainer");
+
+        try {
+            const response = await apiFetch("/api/Reviews/technician/" + technicianId);
+
+            if (!response.ok) {
+                throw new Error("Review API error: " + response.status);
+            }
+
+            const reviews = await response.json();
+            displayTechnicianReviews(Array.isArray(reviews) ? reviews : []);
+
+        } catch (error) {
+            console.error(error);
+
+            if (error.message.includes("session has expired")) return;
+
+            container.innerHTML =
+                `<div class="alert alert-danger mb-0">Unable to load customer reviews.<br><small>${escapeHtml(error.message)}</small></div>`;
+        }
+    }
+
+    function displayTechnicianReviews(reviews) {
+        const container = document.getElementById("reviewsContainer");
+
+        document.getElementById("reviewsCountBadge").textContent =
+            reviews.length + (reviews.length === 1 ? " Review" : " Reviews");
+
+        if (!reviews.length) {
+            container.innerHTML =
+                `<div class="empty-box border-0"><div style="font-size:40px;">⭐</div><h5 class="fw-bold mt-3">No Customer Reviews Yet</h5><p class="mb-0">Customer ratings and reviews will appear here after customers submit feedback.</p></div>`;
+            return;
+        }
+
+        const averageRating =
+            reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length;
+
+        let html = `
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="rating-summary">
+                        <div class="rating-number">${averageRating.toFixed(1)}</div>
+                        <div class="rating-stars">${createStars(averageRating)}</div>
+                        <div class="review-count mt-2">Based on ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}</div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center h-100">
+                        <div>
+                            <h5 class="fw-bold mb-2">Customer Feedback</h5>
+                            <p class="text-muted mb-0">Your average customer rating is <strong>${averageRating.toFixed(1)} / 5</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h5 class="fw-bold mb-3">Recent Reviews</h5>`;
+
+        reviews.forEach(review => {
+            const customerName = review.customer?.user?.fullName || "Customer";
+            const comment = review.comment || "No comment provided.";
+            const date = review.createdAt ? formatDate(review.createdAt) : "-";
+
+            html += `
+                <div class="review-item">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="review-avatar">👤</div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <div class="review-name">${escapeHtml(customerName)}</div>
+                                    <div class="review-date">${escapeHtml(date)}</div>
+                                </div>
+                                <div class="review-rating">${createStars(review.rating)}</div>
+                            </div>
+                            <div class="review-comment">${escapeHtml(comment)}</div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function createStars(rating) {
+        const value = Math.max(0, Math.min(5, Math.round(Number(rating || 0))));
+        return Array.from({ length: 5 }, (_, i) => i < value ? "★" : "☆").join("");
+    }
+
+    function escapeHtml(value) {
+        if (value === null || value === undefined) return "";
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+        function getServicePriceDisplay(booking) {
+            const serviceName = (booking.service?.serviceName || "").toLowerCase();
+
+            const basePrice = Number(booking.service?.basePrice || 0);
+            const pricePerFoot = Number(booking.service?.pricePerFoot || 0);
+
+            if (serviceName.includes("drilling") && pricePerFoot > 0) {
+                return `₹${pricePerFoot.toLocaleString("en-IN")} / ft`;
+            }
+
+            if (basePrice > 0) {
+                return `₹${basePrice.toLocaleString("en-IN")}`;
+            }
+
+            return "Price to be calculated";
+        }
+    // DISPLAY BOREWELL DETAILS
+
+    function createBorewellDetails(booking) {
+        return `
+            <div class="location-box mt-3">
+                <div class="fw-bold mb-2">💧 Borewell Details</div>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <small class="text-muted">Purpose of Borewell</small>
+                        <div class="fw-semibold">${escapeHtml(booking.purposeOfBorewell || "Not specified")}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Drilling Technique</small>
+                        <div class="fw-semibold">${escapeHtml(booking.drillingTechnique || "Not specified")}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Property Type</small>
+                        <div class="fw-semibold">${escapeHtml(booking.propertyType || "Not specified")}</div>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    function displayBookings(bookings) {
+        const newRequests = bookings.filter(b => b.status === "Requested" && !b.technicianId);
+
+        const activeStatuses = ["Assigned", "Accepted", "On The Way", "Work Started"];
+
+        const activeJobs = bookings.filter(b =>
+            activeStatuses.includes(b.status) && Number(b.technicianId) > 0
+        );
+
+        const completedJobs = bookings.filter(b =>
+            b.status === "Completed" && Number(b.technicianId) > 0
+        );
+
+        document.getElementById("newRequestsCount").textContent = newRequests.length;
+        document.getElementById("newRequestsBadge").textContent = newRequests.length + " New";
+        document.getElementById("activeJobsCount").textContent = activeJobs.length;
+        document.getElementById("completedCount").textContent = completedJobs.length;
+
+        document.getElementById("earnings").textContent =
+            "₹" + completedJobs.reduce((total, b) => total + Number(b.finalAmount || 0), 0).toLocaleString("en-IN");
+
+        const container = document.getElementById("technicianBookings");
+
+        if (!newRequests.length) {
+            container.innerHTML =
+                `<div class="empty-box"><div style="font-size:35px;">📭</div><h5 class="fw-bold mt-3">No New Requests</h5><p class="mb-0">There are currently no unassigned service requests.</p></div>`;
+        } else {
+            container.innerHTML = newRequests.map(createBookingCard).join("");
+        }
+
+        displayActiveJobs(activeJobs);
+    }
+
+    function createBookingCard(booking) {
+        const service = booking.service?.serviceName || "Borewell Service";
+        const customer = booking.customer?.user?.fullName || "Customer";
+
+    
+        return `
+            <div class="request-card mb-3">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <div class="service-icon">💧</div>
+
+                    <div class="flex-grow-1">
+                        <h4 class="fw-bold mb-1">${escapeHtml(service)}</h4>
+                        <p class="text-muted mb-1">Customer: ${escapeHtml(customer)}</p>
+                        <small class="text-muted">Booking #${booking.bookingId} · ${formatDate(booking.bookingDate)}</small>
+
+                        <div class="mt-2">
+                            <span class="status-badge">New Request</span>
+                            <strong class="amount ms-2">${escapeHtml(getServicePriceDisplay(booking))}</strong>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-success"
+                                onclick="acceptBooking(${booking.bookingId})">
+                            ✓ Accept
+                        </button>
+
+                        <button class="btn btn-outline-danger"
+                                onclick="cancelTechnicianBooking(${booking.bookingId})">
+                            ✕ Cancel
+                        </button>
+                    </div>
+                </div>
+
+                ${createBorewellDetails(booking)}
+            </div>`;
+    }
+
+    function displayActiveJobs(jobs) {
+        const container = document.getElementById("activeJobsContainer");
+
+        if (!jobs.length) {
+            container.innerHTML =
+                `<div class="empty-box"><div style="font-size:35px;">🔧</div><h5 class="fw-bold mt-3">No Active Jobs</h5><p class="mb-0">Your accepted jobs will appear here.</p></div>`;
+            return;
+        }
+
+        container.innerHTML = jobs.map(booking => {
+            const service = booking.service?.serviceName || "Borewell Service";
+            const customer = booking.customer?.user?.fullName || "Customer";
+            const finalAmount = Number(booking.finalAmount || 0);
+            const actualDepth = Number(booking.actualDepth || 0);
+            const distance = Number(booking.travelDistanceKm || 0);
+            const transportCharge = Number(booking.transportationCharge || 0);
+            const basePrice = Number(booking.service?.basePrice || 0);
+            const pricePerFoot = Number(booking.service?.pricePerFoot || 0);
+            const depthCharge = actualDepth * pricePerFoot;
+
+            const location = booking.location;
+            const latitude = location?.latitude == null ? NaN : Number(location.latitude);
+            const longitude = location?.longitude == null ? NaN : Number(location.longitude);
+
+            const hasLocation = !!location &&
+                Number.isFinite(latitude) && Number.isFinite(longitude) &&
+                latitude >= -90 && latitude <= 90 &&
+                longitude >= -180 && longitude <= 180 &&
+                (latitude !== 0 || longitude !== 0);
+
+            const locationHtml = hasLocation
+                ? `<div class="location-box mt-3">
+                        <div class="fw-bold mb-1">📍 Customer Service Location</div>
+                        <div class="small text-muted mb-2">GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}</div>
+                        <a class="btn btn-outline-primary btn-sm" href="https://www.google.com/maps?q=${latitude},${longitude}" target="_blank" rel="noopener noreferrer">🗺️ Open in Google Maps</a>
+                   </div>`
+                : `<div class="alert alert-warning mt-3 mb-0 py-2">📍 Customer GPS location is unavailable for this booking.</div>`;
+
+            return `
+                <div class="job-card mb-3">
+                    <div class="row">
+                        <div class="col-md-7">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="service-icon">🔧</div>
+                                <div>
+                                    <h4 class="fw-bold mb-1">${escapeHtml(service)}</h4>
+                                    <p class="text-muted mb-1">Customer: ${escapeHtml(customer)}</p>
+                                    <small class="text-muted">Booking #${booking.bookingId} · ${formatDate(booking.bookingDate)}</small>
+                                </div>
+                            </div>
+                            ${locationHtml}
+                            ${createBorewellDetails(booking)}
+                        </div>
+
+                        <div class="col-md-5 mt-4 mt-md-0">
+                            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                <span class="status-badge">${escapeHtml(booking.status)}</span>
+                                <strong class="amount">${escapeHtml(getServicePriceDisplay(booking))}</strong>
+                            </div>
+
+                            ${createTimeline(booking.status)}
+
+                            <button class="btn btn-outline-primary w-100 mb-2"
+                                    onclick="openSiteVisit(${booking.bookingId})">
+                                📋 Manage Site Visit
+                            </button>
+
+                            ${actualDepth > 0 ? `<div class="alert alert-info py-2 mt-3 mb-2"><strong>Actual Depth:</strong> ${actualDepth} feet</div>` : ""}
+
+                            ${finalAmount > 0 ? `
+                                <div class="border rounded-3 p-3 mt-3">
+                                    <h6 class="fw-bold mb-3">Final Bill</h6>
+                                    <div class="d-flex justify-content-between gap-3 mb-2"><span>Base Price</span><span>₹${basePrice.toLocaleString("en-IN")}</span></div>
+                                    <div class="d-flex justify-content-between gap-3 mb-2"><span>Depth Charge (${actualDepth} × ₹${pricePerFoot}/ft)</span><span>₹${depthCharge.toLocaleString("en-IN")}</span></div>
+                                    <div class="d-flex justify-content-between gap-3 mb-2"><span>Transport (${distance} km)</span><span>₹${transportCharge.toLocaleString("en-IN")}</span></div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between align-items-center gap-3"><strong>Final Amount</strong><span class="final-amount">₹${finalAmount.toLocaleString("en-IN")}</span></div>
+                                </div>` : ""}
+
+                            ${createStatusButton(booking)}
+                        </div>
+                    </div>
+                </div>`;
+        }).join("");
+    }
+
+    function createTimeline(status) {
+        const statuses = ["Accepted", "On The Way", "Work Started", "Completed"];
+        const currentIndex = statuses.indexOf(status);
+
+        let html = `<div class="status-timeline">`;
+
+        statuses.forEach((item, index) => {
+            let state = "";
+
+            if (index < currentIndex) state = "completed";
+            else if (index === currentIndex) state = "active";
+
+            html += `<div class="timeline-step ${state}">
+                        <div class="timeline-dot">${index < currentIndex ? "✓" : index + 1}</div>
+                        <div class="timeline-label">${item}</div>
+                     </div>`;
+
+            if (index < statuses.length - 1) {
+                html += `<div class="timeline-line ${index < currentIndex ? "active" : ""}"></div>`;
+            }
+        });
+
+        return html + `</div>`;
+    }
+
+    // JOB STATUS BUTTONS AND CANCELLATION
+
+    function createStatusButton(booking) {
+        let statusButton = "";
+
+        if (booking.status === "Accepted") {
+            statusButton = `
+                <button class="btn btn-primary w-100"
+                        onclick="updateBookingStatus(${booking.bookingId}, 'Accepted')">
+                    🚗 On The Way
+                </button>`;
+        }
+        else if (booking.status === "On The Way") {
+            statusButton = `
+                <button class="btn btn-primary w-100"
+                        onclick="updateBookingStatus(${booking.bookingId}, 'On The Way')">
+                    🔧 Start Work
+                </button>`;
+        }
+        else if (booking.status === "Work Started") {
+            return `
+                <button class="btn btn-success w-100"
+                        onclick="openCompleteJob(${booking.bookingId}, ${Number(booking.service?.pricePerFoot || 0)})">
+                    ✓ Complete Job
+                </button>`;
+        }
+        else if (booking.status === "Completed") {
+            return `<div class="text-success text-center fw-semibold">✓ Job Completed</div>`;
+        }
+        else if (booking.status === "Assigned") {
+            statusButton = `
+                <button class="btn btn-primary w-100"
+                        onclick="updateBookingStatus(${booking.bookingId}, 'Assigned')">
+                    ✓ Accept Job
+                </button>`;
+        }
+
+        if (!statusButton) {
+            return `<div class="job-status text-center">Current job status</div>`;
+        }
+
+        return `
+            ${statusButton}
+            <button class="btn btn-outline-danger w-100 mt-2"
+                    onclick="cancelTechnicianBooking(${booking.bookingId})">
+                ✕ Cancel Job
+            </button>`;
+    }
+
+    async function cancelTechnicianBooking(id) {
+        const reason = prompt("Please enter the reason for cancelling this job:");
+
+        if (reason === null) return;
+
+        if (!reason.trim()) {
+            alert("Cancellation reason is required.");
+            return;
+        }
+
+        const confirmed = confirm(
+            "Are you sure you want to cancel this job?\n\n" +
+            "The booking will become available to other technicians."
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const response = await apiFetch("/api/Bookings/" + id, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    reason: reason.trim()
+                })
+            });
+
+            const responseText = await response.text();
+
+            if (!response.ok) {
+                alert("Unable to cancel booking.\n\n" + responseText);
+                return;
+            }
+
+            alert("Job cancelled successfully. It is now available to other technicians.");
+
+            await loadTechnicianDashboard();
+
+        } catch (error) {
+            console.error(error);
+
+            if (!error.message.includes("session has expired")) {
+                alert("Unable to cancel booking.\n\n" + error.message);
+            }
+        }
+    }
+
+    // SITE VISIT FUNCTIONS
+
+    async function openSiteVisit(bookingId) {
+        const modalElement = document.getElementById("siteVisitModal");
+
+        const fields = {
+            bookingId: document.getElementById("siteVisitBookingId"),
+            date: document.getElementById("siteVisitScheduledDate"),
+            status: document.getElementById("siteVisitStatus"),
+            findings: document.getElementById("siteVisitFindings"),
+            recommendations: document.getElementById("siteVisitRecommendations"),
+            notes: document.getElementById("siteVisitNotes"),
+            photos: document.getElementById("siteVisitPhotoUrls")
+        };
+
+        fields.bookingId.value = bookingId;
+        fields.date.value = "";
+        fields.status.value = "Scheduled";
+        fields.findings.value = "";
+        fields.recommendations.value = "";
+        fields.notes.value = "";
+        fields.photos.value = "";
+
+        try {
+            const response = await apiFetch("/api/SiteVisits/booking/" + bookingId);
+
+            const responseText = await response.text();
+            let visit = null;
+
+            if (responseText.trim()) {
+                try {
+                    visit = JSON.parse(responseText);
+                } catch {
+                    visit = null;
+                }
+            }
+
+            if (response.status === 404) {
+                visit = null;
+            } else if (
+                !visit ||
+                typeof visit !== "object" ||
+                (!visit.siteVisitId && !visit.bookingId)
+            ) {
+                throw new Error("Unable to load Site Visit. Server response: " + responseText);
+            }
+
+            if (visit) {
+                if (visit.scheduledDate) {
+                    const date = new Date(visit.scheduledDate);
+
+                    if (!Number.isNaN(date.getTime())) {
+                        fields.date.value = new Date(
+                            date.getTime() - date.getTimezoneOffset() * 60000
+                        ).toISOString().slice(0, 16);
+                    }
+                }
+
+                fields.status.value = visit.status || "Scheduled";
+                fields.findings.value = visit.findings || "";
+                fields.recommendations.value = visit.recommendations || "";
+                fields.notes.value = visit.notes || "";
+                fields.photos.value = visit.photoUrls || "";
+            }
+
+            bootstrap.Modal.getOrCreateInstance(modalElement).show();
+
+        } catch (error) {
+            console.error("Site Visit loading error:", error);
+
+            if (!error.message.includes("session has expired")) {
+                alert(error.message);
+            }
+        }
+    }
+
+    function completeSiteVisit() {
+        // Explicitly mark the Site Visit as Completed before saving it.
+        document.getElementById("siteVisitStatus").value = "Completed";
+        saveSiteVisit(true);
+    }
+
+    async function saveSiteVisit(isCompleting = false) {
+        const bookingId = document.getElementById("siteVisitBookingId").value;
+        const scheduledValue = document.getElementById("siteVisitScheduledDate").value;
+        const status = isCompleting
+            ? "Completed"
+            : document.getElementById("siteVisitStatus").value;
+        const findings = document.getElementById("siteVisitFindings").value.trim();
+
+        if (!bookingId) return alert("Booking ID is missing.");
+
+        if (status === "Completed" && !findings) {
+            return alert("Please enter Site Visit findings before completing the visit.");
+        }
+
+        const data = {
+            scheduledDate: scheduledValue ? new Date(scheduledValue).toISOString() : null,
+            status: status,
+            findings: findings,
+            recommendations: document.getElementById("siteVisitRecommendations").value.trim(),
+            notes: document.getElementById("siteVisitNotes").value.trim(),
+            photoUrls: document.getElementById("siteVisitPhotoUrls").value.trim()
+        };
+
+        const saveButton = document.getElementById("saveSiteVisitButton");
+        const completeButton = document.getElementById("completeSiteVisitButton");
+
+        saveButton.disabled = true;
+        completeButton.disabled = true;
+
+        if (isCompleting) {
+            completeButton.textContent = "Completing...";
+        } else {
+            saveButton.textContent = "Saving...";
+        }
+
+        try {
+            const response = await apiFetch("/api/SiteVisits/booking/" + bookingId, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                alert("Unable to save Site Visit.\\n\\n" + result);
+                return;
+            }
+
+            // Verify that the API has stored the Completed status.
+            if (status === "Completed") {
+                const verifyResponse = await apiFetch("/api/SiteVisits/booking/" + bookingId);
+
+                if (!verifyResponse.ok) {
+                    alert("Site Visit details were saved, but the completed status could not be verified. Please reopen the Site Visit and try again.");
+                    return;
+                }
+
+                const savedVisit = await verifyResponse.json();
+
+                if (String(savedVisit.status || "").toLowerCase() !== "completed") {
+                    alert("Site Visit details were saved, but the server has not marked the visit as Completed. Please try again.");
+                    return;
+                }
+            }
+
+            bootstrap.Modal.getOrCreateInstance(
+                document.getElementById("siteVisitModal")
+            ).hide();
+
+            alert(status === "Completed"
+                ? "Site Visit completed successfully. You can now start the work."
+                : "Site Visit saved successfully.");
+
+            await loadTechnicianDashboard();
+
+        } catch (error) {
+            console.error(error);
+
+            if (!error.message.includes("session has expired")) {
+                alert(error.message);
+            }
+        } finally {
+            saveButton.disabled = false;
+            completeButton.disabled = false;
+            saveButton.textContent = "Save Site Visit";
+            completeButton.textContent = "✓ Complete Site Visit";
+        }
+    }
+
+    // ACCEPT BOOKING
+
+    async function acceptBooking(id) {
+        try {
+            const response = await apiFetch("/api/Bookings/" + id + "/accept", {
+                method: "PUT"
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                alert("Unable to accept booking.\n\n" + errorText);
+                return;
+            }
+
+            alert("Booking accepted successfully.");
+            await loadTechnicianDashboard();
+
+        } catch (error) {
+            console.error(error);
+
+            if (!error.message.includes("session has expired")) {
+                alert(error.message);
+            }
+        }
+    }
+
+    // UPDATE JOB STATUS
+
+    async function updateBookingStatus(id, currentStatus) {
+        let newStatus = "";
+
+        if (currentStatus === "Accepted") {
+            newStatus = "On The Way";
+        }
+        else if (currentStatus === "On The Way") {
+            try {
+                const visitResponse = await apiFetch("/api/SiteVisits/booking/" + id);
+
+                if (!visitResponse.ok) {
+                    return alert("Please complete the Site Visit before starting work.");
+                }
+
+                const visit = await visitResponse.json();
+
+                if (visit.status !== "Completed") {
+                    return alert("Site Visit is not completed yet. Update the Site Visit first.");
+                }
+
+            } catch (error) {
+                console.error(error);
+
+                if (!error.message.includes("session has expired")) {
+                    alert(error.message);
+                }
+
+                return;
+            }
+
+            newStatus = "Work Started";
+        }
+        else if (currentStatus === "Assigned") {
+            newStatus = "Accepted";
+        }
+        else {
+            return alert("No next job status is available.");
+        }
+
+        try {
+            const response = await apiFetch("/api/Bookings/" + id + "/status", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: newStatus })
+            });
+
+            if (!response.ok) {
+                alert("Unable to update job status.\n\n" + await response.text());
+                return;
+            }
+
+            alert("Job status updated to " + newStatus + ".");
+            await loadTechnicianDashboard();
+
+        } catch (error) {
+            console.error(error);
+
+            if (!error.message.includes("session has expired")) {
+                alert(error.message);
+            }
+        }
+    }
+
+    // COMPLETE JOB
+
+    let currentJobPricePerFoot = 0;
+
+    function openCompleteJob(id, pricePerFoot) {
+        currentJobPricePerFoot = Number(pricePerFoot || 0);
+
+        const depthInput = document.getElementById("actualDepthInput");
+        const depthLabel = depthInput.previousElementSibling;
+
+        document.getElementById("completeBookingId").value = id;
+        depthInput.value = "";
+        document.getElementById("travelDistanceInput").value = "";
+
+        if (currentJobPricePerFoot > 0) {
+            depthLabel.textContent = "Actual Borewell Depth (feet) *";
+            depthInput.required = true;
+            depthInput.disabled = false;
+            depthInput.placeholder = "Example: 450";
+            depthInput.parentElement.style.display = "";
+        } else {
+            depthLabel.textContent = "Actual Borewell Depth";
+            depthInput.required = false;
+            depthInput.disabled = true;
+            depthInput.value = "0";
+            depthInput.placeholder = "Not required for this service";
+        }
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("completeJobModal")
+        ).show();
+    }
+
+    async function confirmCompleteJob() {
+        const id = document.getElementById("completeBookingId").value;
+
+        const depth = currentJobPricePerFoot > 0
+            ? Number(document.getElementById("actualDepthInput").value)
+            : 0;
+
+        const distance = Number(document.getElementById("travelDistanceInput").value);
+
+        if (!id) return alert("Booking ID is missing.");
+
+        if (currentJobPricePerFoot > 0 &&
+            (!Number.isFinite(depth) || depth <= 0)) {
+            return alert("Please enter a valid actual borewell depth greater than zero.");
+        }
+
+        if (!Number.isFinite(distance) || distance < 0) {
+            return alert("Please enter a valid travel distance (0 or more KM).");
+        }
+
+        const button = document.querySelector("#completeJobModal .btn-success");
+        button.disabled = true;
+        button.textContent = "Completing...";
+
+        try {
+            const response = await apiFetch("/api/Bookings/" + id + "/status", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    status: "Completed",
+                    actualDepth: depth,
+                    travelDistanceKm: distance
+                })
+            });
+
+            const responseText = await response.text();
+
+            if (!response.ok) {
+                alert("Unable to complete booking.\n\n" + responseText);
+                return;
+            }
+
+            let result = {};
+
+            try {
+                result = JSON.parse(responseText);
+            } catch {
+                result = {};
+            }
+
+            bootstrap.Modal.getOrCreateInstance(
+                document.getElementById("completeJobModal")
+            ).hide();
+
+            alert(
+                "Job completed successfully!\n\n" +
+                (currentJobPricePerFoot > 0
+                    ? "Actual Depth: " + depth + " feet\n"
+                    : "") +
+                "Travel Distance: " + distance + " KM\n" +
+                "Base Price: ₹" + Number(result.basePrice || 0).toLocaleString("en-IN") + "\n" +
+                "Depth Charge: ₹" + Number(result.depthCharge || 0).toLocaleString("en-IN") + "\n" +
+                "Transportation Charge: ₹" + Number(result.transportationCharge || 0).toLocaleString("en-IN") + "\n" +
+                "Final Amount: ₹" + Number(result.finalAmount || 0).toLocaleString("en-IN")
+            );
+
+            await loadTechnicianDashboard();
+
+        } catch (error) {
+            console.error(error);
+
+            if (!error.message.includes("session has expired")) {
+                alert("Unable to connect to the server.\n\n" + error.message);
+            }
+        } finally {
+            button.disabled = false;
+            button.textContent = "✓ Complete Job";
+        }
+    }
+
+    // TECHNICIAN PROFILE
+
+    async function loadMyTechnicianProfile() {
+        try {
+            const response = await apiFetch("/api/Technicians/my-profile");
+
+            if (!response.ok) {
+                throw new Error("Unable to load technician profile.");
+            }
+
+            fillTechnicianProfileForm(await response.json());
+
+        } catch (error) {
+            console.error(error);
+
+            if (!error.message.includes("session has expired")) {
+                showProfileMessage("Unable to load your professional profile.", "danger");
+            }
+        }
+    }
+
+    function fillTechnicianProfileForm(technician) {
+        document.getElementById("businessNameInput").value = technician.businessName || "";
+        document.getElementById("serviceAreaInput").value = technician.serviceArea || "";
+        document.getElementById("serviceRadiusInput").value = technician.serviceRadiusKm || "";
+        document.getElementById("latitudeInput").value = technician.latitude ?? "";
+        document.getElementById("longitudeInput").value = technician.longitude ?? "";
+
+        const locationStatus = document.getElementById("locationStatus");
+
+        if (technician.latitude != null && technician.longitude != null &&
+            (Number(technician.latitude) !== 0 || Number(technician.longitude) !== 0)) {
+            locationStatus.textContent = "Location saved successfully";
+            locationStatus.className = "small text-success mt-1";
+        } else {
+            locationStatus.textContent = "Location not selected";
+            locationStatus.className = "small text-muted mt-1";
+        }
+
+        const existingSkills = technician.skills
+            ? technician.skills.split(",").map(s => s.trim()).filter(Boolean)
+            : [];
+
+        document.querySelectorAll(".skill-checkbox").forEach(checkbox => {
+            checkbox.checked = existingSkills.includes(checkbox.value);
+            updateSkillStyle(checkbox);
+        });
+    }
+
+    function updateSkillStyle(checkbox) {
+        const label = checkbox.closest(".skill-option");
+
+        if (label) {
+            label.classList.toggle("selected", checkbox.checked);
+        }
+    }
+
+    document.addEventListener("change", function(event) {
+        if (event.target.classList.contains("skill-checkbox")) {
+            updateSkillStyle(event.target);
+        }
+    });
+
+    async function saveTechnicianProfile() {
+        const userId = sessionStorage.getItem("userId");
+        const businessName = document.getElementById("businessNameInput").value.trim();
+        const serviceArea = document.getElementById("serviceAreaInput").value.trim();
+        const serviceRadius = Number(document.getElementById("serviceRadiusInput").value);
+
+        const selectedSkills = Array.from(
+            document.querySelectorAll(".skill-checkbox:checked")
+        ).map(c => c.value);
+
+        const latitudeValue = document.getElementById("latitudeInput").value;
+        const longitudeValue = document.getElementById("longitudeInput").value;
+
+        if (!businessName) {
+            return showProfileMessage("Please enter your business or service provider name.", "danger");
+        }
+
+        if (!serviceArea) {
+            return showProfileMessage("Please enter your service area.", "danger");
+        }
+
+        if (!selectedSkills.length) {
+            return showProfileMessage("Please select at least one skill or service.", "danger");
+        }
+
+        if (!Number.isFinite(serviceRadius) || serviceRadius < 1 || serviceRadius > 200) {
+            return showProfileMessage("Please enter a service radius between 1 and 200 KM.", "danger");
+        }
+
+        const button = document.getElementById("saveProfileButton");
+        button.disabled = true;
+        button.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Saving...`;
+
+        try {
+            const techniciansResponse = await apiFetch("/api/Technicians");
+
+            if (!techniciansResponse.ok) {
+                throw new Error("Unable to find your technician profile.");
+            }
+
+            const technicians = await techniciansResponse.json();
+            const technician = technicians.find(t => Number(t.userId) === Number(userId));
+
+            if (!technician) {
+                throw new Error("Technician profile not found.");
+            }
+
+            const profileData = {
+                technicianId: technician.technicianId,
+                userId: technician.userId,
+                businessName,
+                skills: selectedSkills.join(", "),
+                serviceArea,
+                latitude: latitudeValue !== "" ? Number(latitudeValue) : 0,
+                longitude: longitudeValue !== "" ? Number(longitudeValue) : 0,
+                serviceRadiusKm: serviceRadius,
+                isAvailable: technician.isAvailable,
+                isVerified: technician.isVerified
+            };
+
+            const response = await apiFetch("/api/Technicians/" + technician.technicianId, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(profileData)
+            });
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                showProfileMessage("Unable to save profile. " + result, "danger");
+                return;
+            }
+
+            showProfileMessage("Professional profile updated successfully.", "success");
+            await loadTechnicianDashboard();
+            await loadMyTechnicianProfile();
+
+        } catch (error) {
+            console.error(error);
+
+            if (!error.message.includes("session has expired")) {
+                showProfileMessage(error.message || "Unable to connect to the server.", "danger");
+            }
+        } finally {
+            button.disabled = false;
+            button.innerHTML = "💾 Save Professional Profile";
+        }
+    }
+
+    // TECHNICIAN LOCATION
+
+    function getTechnicianLocation() {
+        const status = document.getElementById("locationStatus");
+
+        if (!navigator.geolocation) {
+            status.textContent = "Geolocation is not supported by this browser.";
+            status.className = "small text-danger mt-1";
+            return;
+        }
+
+        status.textContent = "Getting your location...";
+        status.className = "small text-primary mt-1";
+
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                document.getElementById("latitudeInput").value = position.coords.latitude;
+                document.getElementById("longitudeInput").value = position.coords.longitude;
+                status.textContent = "Location selected successfully";
+                status.className = "small text-success mt-1";
+            },
+            error => {
+                console.error(error);
+                status.textContent = "Unable to get location. Please allow browser location access.";
+                status.className = "small text-danger mt-1";
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+    }
+
+    // PROFILE MESSAGE
+
+    function showProfileMessage(message, type) {
+        const element = document.getElementById("profileSaveMessage");
+        element.textContent = message;
+        element.className = "alert alert-" + type;
+
+        setTimeout(() => element.classList.add("d-none"), 5000);
+    }
+
+    // LOGOUT
+
+    function logout() {
+        sessionStorage.removeItem("jwtToken");
+        sessionStorage.removeItem("userId");
+        sessionStorage.removeItem("userName");
+        sessionStorage.removeItem("userRole");
+
+        window.location.href = "/Home/Login";
+    }
+
+    // DATE FORMAT
+
+    function formatDate(dateString) {
+        if (!dateString) return "-";
+
+        const date = new Date(dateString);
+
+        if (Number.isNaN(date.getTime())) return "-";
+
+        return date.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+</script>

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BorewellService.API/BorewellService.API.csproj" />
+  <Project Path="BorewellService.DAL/BorewellService.DAL.csproj" />
+  <Project Path="BorewellService.Entities/BorewellService.Entities.csproj" />
+  <Project Path="BorewellService.Web/BorewellService.Web.csproj" />
+</Solution>

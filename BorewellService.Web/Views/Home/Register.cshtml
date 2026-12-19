@@ -1,0 +1,264 @@
+﻿@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-7 col-lg-6">
+
+            <div class="auth-card">
+
+                <div class="text-center mb-4">
+
+                    <div class="auth-icon">
+                        👤
+                    </div>
+
+                    <h2 class="fw-bold mt-3">
+                        Create Account
+                    </h2>
+
+                    <p class="text-muted">
+                        Register to book borewell services.
+                    </p>
+
+                </div>
+
+
+                <form id="registerForm">
+
+    <div class="mb-3">
+
+        <label class="form-label fw-semibold">
+            Full Name
+        </label>
+
+        <input type="text"
+       id="fullName"
+       name="fullName"
+       class="form-control"
+       placeholder="Enter your full name"
+       pattern="[A-Za-z ]+"
+       title="Name can contain only letters and spaces."
+       required>
+
+    </div>
+
+
+    <div class="mb-3">
+
+        <label class="form-label fw-semibold">
+            Email Address
+        </label>
+
+        <input type="email"
+       id="email"
+       name="email"
+       class="form-control"
+       placeholder="Enter your email"
+       required>
+
+    </div>
+
+
+    <div class="mb-3">
+
+        <label class="form-label fw-semibold">
+            Phone Number
+        </label>
+
+        <input type="tel"
+       id="phoneNumber"
+       name="phoneNumber"
+       class="form-control"
+       placeholder="Enter your phone number"
+       pattern="[0-9]{10}"
+       maxlength="10"
+       inputmode="numeric"
+       title="Phone number must contain exactly 10 digits."
+       required>
+
+    </div>
+
+
+    <div class="mb-3">
+
+        <label class="form-label fw-semibold">
+            I am a
+        </label>
+
+        <select id="role"
+                class="form-select form-select-lg">
+
+            <option value="Customer">
+                Customer
+            </option>
+
+            <option value="Technician">
+                Technician / Service Provider
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <div class="mb-3">
+
+        <label class="form-label fw-semibold">
+            Password
+        </label>
+
+        <input type="password"
+               id="password"
+               class="form-control form-control-lg"
+               placeholder="Create a password"
+               required />
+
+    </div>
+
+
+    <div class="mb-3">
+
+        <label class="form-label fw-semibold">
+            Confirm Password
+        </label>
+
+        <input type="password"
+               id="confirmPassword"
+               class="form-control form-control-lg"
+               placeholder="Confirm your password"
+               required />
+
+    </div>
+
+
+    <div class="form-check mb-4">
+
+        <input class="form-check-input"
+               type="checkbox"
+               id="terms"
+               required />
+
+        <label class="form-check-label"
+               for="terms">
+
+            I agree to the terms and conditions.
+
+        </label>
+
+    </div>
+
+
+    <div id="registerMessage"
+         class="mb-3">
+    </div>
+
+
+    <div class="d-grid">
+
+        <button type="submit"
+                class="btn btn-primary btn-lg">
+
+            Create Account
+
+        </button>
+
+    </div>
+
+</form>
+
+
+                <div class="text-center mt-4">
+
+                    <span class="text-muted">
+                        Already have an account?
+                    </span>
+
+                    <a asp-action="Login"
+                       class="fw-semibold">
+                        Login
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+const API_URL="https://localhost:7255";
+
+document.getElementById("registerForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+
+    const message=document.getElementById("registerMessage");
+
+    const data={
+        fullName:document.getElementById("fullName").value,
+        email:document.getElementById("email").value,
+        phoneNumber:document.getElementById("phoneNumber").value,
+        role:document.getElementById("role").value,
+        password:document.getElementById("password").value
+    };
+
+    const confirmPassword=document.getElementById("confirmPassword").value;
+
+    if(data.password!==confirmPassword){
+        message.innerHTML='<div class="alert alert-danger">Passwords do not match.</div>';
+        return;
+    }
+
+    try{
+        const response=await fetch(API_URL+"/api/Auth/register",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                "Accept":"application/json"
+            },
+            body:JSON.stringify(data)
+        });
+
+        const result=await response.json();
+
+        if(response.ok){
+            message.innerHTML='<div class="alert alert-success">Registration successful! Redirecting to login...</div>';
+
+            setTimeout(function(){
+                window.location.href="/Home/Login";
+            },1000);
+        }else{
+            message.innerHTML='<div class="alert alert-danger">'+
+                (result.message||"Registration failed.")+
+                '</div>';
+        }
+    }
+    catch(error){
+        console.error(error);
+        message.innerHTML='<div class="alert alert-danger">'+
+            'Unable to connect to backend API.<br><small>'+
+            error.message+
+            '</small></div>';
+    }
+});
+</script>
+
+                <script>
+    const fullName = document.getElementById("fullName");
+    const phoneNumber = document.getElementById("phoneNumber");
+
+    fullName.addEventListener("input", function () {
+        this.value = this.value.replace(/[^A-Za-z ]/g, "");
+    });
+
+    phoneNumber.addEventListener("input", function () {
+        this.value = this.value.replace(/\D/g, "").slice(0, 10);
+    });
+</script>

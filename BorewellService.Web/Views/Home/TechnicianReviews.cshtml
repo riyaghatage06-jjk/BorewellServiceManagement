@@ -1,0 +1,128 @@
+﻿
+@{
+    ViewData["Title"] = "Technician Reviews";
+}
+
+<div class="container py-5">
+    <h2 class="fw-bold mb-2">⭐ Technician Reviews</h2>
+    <p class="text-muted">Customer feedback and ratings for our technicians.</p>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <label for="technicianId" class="form-label fw-semibold">
+                Technician ID
+            </label>
+            <div class="input-group">
+                <input type="number" id="technicianId" class="form-control"
+                       min="1" placeholder="Enter technician ID" required>
+                <button class="btn btn-primary" id="loadReviews">
+                    View Reviews
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="message"></div>
+    <div id="ratingSummary" class="mb-4"></div>
+    <div id="reviewsList" class="row g-3"></div>
+</div>
+
+@section Scripts {
+<script>
+const API_URL = "https://localhost:7255";
+const input = document.getElementById("technicianId");
+const message = document.getElementById("message");
+const summary = document.getElementById("ratingSummary");
+const list = document.getElementById("reviewsList");
+
+document.getElementById("loadReviews").addEventListener("click", loadReviews);
+
+async function loadReviews() {
+    const id = Number(input.value);
+
+    message.replaceChildren();
+    summary.replaceChildren();
+    list.replaceChildren();
+
+    if (!Number.isInteger(id) || id < 1) {
+        message.textContent = "Enter a valid technician ID.";
+        message.className = "alert alert-warning";
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${API_URL}/api/Reviews/technician/${id}`
+        );
+
+        if (!response.ok) {
+            throw new Error(response.status === 404
+                ? "Technician not found."
+                : "Unable to load reviews. Please try again.");
+        }
+
+        const reviews = await response.json();
+
+        const total = reviews.length;
+        const average = total
+            ? reviews.reduce((sum, review) => sum + review.rating, 0) / total
+            : 0;
+
+        summary.innerHTML = `
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-1">${average.toFixed(1)} ⭐</h3>
+                    <p class="text-muted mb-0">
+                        ${total} customer review${total === 1 ? "" : "s"}
+                    </p>
+                </div>
+            </div>`;
+
+        if (!total) {
+            list.innerHTML =
+                '<div class="col-12"><div class="alert alert-info">No reviews yet for this technician.</div></div>';
+            return;
+        }
+
+        reviews.forEach(review => {
+            const column = document.createElement("div");
+            column.className = "col-md-6";
+
+            const card = document.createElement("div");
+            card.className = "card h-100 shadow-sm border-0";
+
+            const body = document.createElement("div");
+            body.className = "card-body";
+
+            const name = document.createElement("h5");
+            name.className = "fw-bold";
+            name.textContent = review.customerName || "Customer";
+
+            const rating = document.createElement("p");
+            rating.className = "text-warning mb-2";
+            rating.textContent =
+                "★".repeat(Math.max(0, Math.min(5, review.rating))) +
+                "☆".repeat(5 - Math.max(0, Math.min(5, review.rating)));
+
+            const comment = document.createElement("p");
+            comment.className = "mb-3";
+            comment.textContent = review.comment || "No comment provided.";
+
+            const date = document.createElement("small");
+            date.className = "text-muted";
+            date.textContent = review.createdAt
+                ? new Date(review.createdAt).toLocaleDateString()
+                : "";
+
+            body.append(name, rating, comment, date);
+            card.appendChild(body);
+            column.appendChild(card);
+            list.appendChild(column);
+        });
+    } catch (error) {
+        message.textContent = error.message;
+        message.className = "alert alert-danger";
+    }
+}
+</script>
+}

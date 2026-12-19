@@ -1,0 +1,514 @@
+﻿@{
+    ViewData["Title"] = "Customer Dashboard";
+}
+
+<style>
+    body {
+        background: #f5f7fb;
+    }
+
+    .dashboard-card {
+        background: white;
+        border-radius: 16px;
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        height: 100%;
+        box-shadow: 0 4px 18px rgba(0,0,0,.04);
+    }
+
+    .dashboard-icon, .booking-icon, .large-service-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #edf3ff;
+        font-size: 25px;
+        flex-shrink: 0;
+    }
+
+    .current-service-card {
+        background: white;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.04);
+    }
+
+    .status-box {
+        background: #f7f9fc;
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    .recent-booking {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 22px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .recent-booking:last-child {
+        border-bottom: none;
+    }
+
+    .progress-step {
+        width: 35px;
+        height: 35px;
+        margin: auto auto 8px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e9edf3;
+        color: #687386;
+        font-weight: bold;
+    }
+
+    .progress-step.active {
+        background: #0d6efd;
+        color: white;
+    }
+
+    .empty-state {
+        background: white;
+        padding: 35px;
+        border-radius: 16px;
+        text-align: center;
+    }
+
+    .booking-meta {
+        font-size: 13px;
+        color: #6c757d;
+    }
+
+    .dashboard-loading {
+        padding: 25px;
+        text-align: center;
+    }
+</style>
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <span class="text-primary fw-bold">CUSTOMER DASHBOARD</span>
+            <h1 class="fw-bold mt-2">Welcome Back, <span id="customerName">Customer</span>! 👋</h1>
+            <p class="text-muted mb-0">Manage your borewell services and bookings.</p>
+        </div>
+
+        <a asp-action="BookService" class="btn btn-primary px-4">
+            + Book Service
+        </a>
+    </div>
+
+    <div id="dashboardMessage"></div>
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-4">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">📋</div>
+                <div>
+                    <small class="text-muted">Total Bookings</small>
+                    <h3 class="fw-bold mb-0" id="totalBookings">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">🔧</div>
+                <div>
+                    <small class="text-muted">Active Services</small>
+                    <h3 class="fw-bold mb-0" id="activeBookings">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">💰</div>
+                <div>
+                    <small class="text-muted">Total Paid</small>
+                    <h3 class="fw-bold mb-0" id="totalSpent">₹0</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h3 class="fw-bold mb-3">Current Service</h3>
+
+    <div id="currentService">
+        <div class="dashboard-loading">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2 mb-0">Loading your bookings...</p>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+        <h3 class="fw-bold mb-0">Recent Bookings</h3>
+        <a asp-action="Bookings" class="text-primary text-decoration-none">View All</a>
+    </div>
+
+    <div class="bg-white rounded-4 shadow-sm overflow-hidden" id="recentBookings">
+        <div class="dashboard-loading">Loading bookings...</div>
+    </div>
+
+</div>
+
+<script>
+    const API_BASE = "https://localhost:7255";
+
+    let customerBookings = [];
+
+    function getToken() {
+        return sessionStorage.getItem("jwtToken");
+    }
+
+    function getUserId() {
+        return sessionStorage.getItem("userId");
+    }
+
+    async function apiFetch(url, options = {}) {
+        const token = getToken();
+
+        if (!token) {
+            throw new Error("Your session has expired. Please log in again.");
+        }
+
+        const headers = {
+            ...(options.headers || {}),
+            "Authorization": `Bearer ${token}`
+        };
+
+        if (options.body) {
+            headers["Content-Type"] = "application/json";
+        }
+
+        return fetch(API_BASE + url, {
+            ...options,
+            headers
+        });
+    }
+
+    function money(value) {
+        return "₹" + Number(value || 0).toLocaleString("en-IN", {
+            maximumFractionDigits: 2
+        });
+    }
+
+    function formatDate(value) {
+        if (!value) return "Not available";
+
+        const date = new Date(value);
+
+        if (isNaN(date.getTime())) return "Not available";
+
+        return date.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function getStatusClass(status) {
+        const value = String(status || "").toLowerCase();
+
+        if (value === "completed" || value === "closed") {
+            return "bg-success";
+        }
+
+        if (value === "cancelled") {
+            return "bg-danger";
+        }
+
+        if (value === "requested") {
+            return "bg-warning text-dark";
+        }
+
+        if (value === "payment") {
+            return "bg-info text-dark";
+        }
+
+        return "bg-primary";
+    }
+
+    function getServiceName(booking) {
+        return booking.service?.serviceName ||
+            booking.service?.name ||
+            booking.serviceName ||
+            booking.service?.service ||
+            "Borewell Service";
+    }
+
+    function getBookingDate(booking) {
+        return booking.bookingDate || booking.createdAt;
+    }
+
+    function getBookingAmount(booking) {
+        return booking.finalAmount ||
+            booking.actualAmount ||
+            booking.estimatedAmount ||
+            0;
+    }
+
+    function isActive(booking) {
+        const status = String(booking.status || "").toLowerCase();
+
+        return !["completed", "closed", "cancelled"].includes(status);
+    }
+
+    function getProgress(status) {
+        const stages = [
+            "Requested",
+            "Assigned",
+            "Accepted",
+            "On The Way",
+            "Work Started",
+            "Completed"
+        ];
+
+        const current = stages.findIndex(
+            x => x.toLowerCase() === String(status || "").toLowerCase()
+        );
+
+        return stages.map((stage, index) => 
+            <div class="col-2">
+                <div class="progress-step ${index <= current ? "active" : ""}">
+                    ${index <= current ? "✓" : index + 1}
+                </div>
+                <small class="text-muted">${stage}</small>
+            </div>
+        ).join("");
+    }
+
+    async function loadDashboard() {
+        try {
+            document.getElementById("customerName").textContent =
+                sessionStorage.getItem("userName") || "Customer";
+
+            const userId = Number(getUserId());
+
+            if (!userId) {
+                throw new Error("User session not found. Please log in again.");
+            }
+
+            const customerResponse = await apiFetch("/api/Customers");
+
+            if (!customerResponse.ok) {
+                throw new Error("Unable to load your customer profile.");
+            }
+
+            const customerData = await customerResponse.json();
+
+            const customers = Array.isArray(customerData)
+                ? customerData
+                : customerData.data || [];
+
+            const customer = customers.find(
+                x => Number(x.userId) === userId
+            );
+
+            if (!customer) {
+                throw new Error("Customer profile not found.");
+            }
+
+            const response = await apiFetch(
+                /api/Bookings/customer/${customer.customerId}
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load your bookings.");
+            }
+
+            const data = await response.json();
+
+            customerBookings = Array.isArray(data)
+                ? data
+                : data.data || [];
+
+            renderDashboard();
+
+        } catch (error) {
+            document.getElementById("dashboardMessage").innerHTML = 
+                <div class="alert alert-danger">
+                    ${error.message}
+                </div>;
+
+            document.getElementById("currentService").innerHTML = 
+                <div class="empty-state">
+                    <h5>Unable to load current service</h5>
+                    <p class="text-muted mb-0">${error.message}</p>
+                </div>;
+
+            document.getElementById("recentBookings").innerHTML = 
+                <div class="empty-state">
+                    No booking information available.
+                </div>;
+        }
+    }
+
+    function renderDashboard() {
+        const bookings = customerBookings;
+
+        const active = bookings.filter(isActive);
+
+        const paid = bookings
+            .filter(b => String(b.paymentStatus || "").toLowerCase() === "paid")
+            .reduce((sum, b) => sum + Number(b.finalAmount || 0), 0);
+
+        document.getElementById("totalBookings").textContent = bookings.length;
+        document.getElementById("activeBookings").textContent = active.length;
+        document.getElementById("totalSpent").textContent = money(paid);
+
+        renderCurrentService(active);
+        renderRecentBookings(bookings);
+    }
+
+    function renderCurrentService(active) {
+        const container = document.getElementById("currentService");
+
+        if (!active.length) {
+            container.innerHTML = 
+                <div class="empty-state">
+                    <div style="font-size:45px;">🛠️</div>
+                    <h5 class="fw-bold mt-3">No Active Services</h5>
+                    <p class="text-muted">You currently have no ongoing bookings.</p>
+                    <a href="/Home/BookService" class="btn btn-primary">
+                        Book a Service
+                    </a>
+                </div>;
+            return;
+        }
+
+        const booking = [...active].sort(
+            (a, b) => new Date(getBookingDate(b)) - new Date(getBookingDate(a))
+        )[0];
+
+        const technicianName =
+            booking.technician?.businessName ||
+            booking.technician?.user?.fullName ||
+            booking.technicianName ||
+            "Not Assigned";
+
+        const status = booking.status || "Requested";
+
+        container.innerHTML = 
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="fw-bold mb-0">Booking #${booking.bookingId}</h5>
+                <span class="badge ${getStatusClass(status)} px-3 py-2">
+                    ${status}
+                </span>
+            </div>
+
+            <div class="current-service-card">
+                <div class="row align-items-center">
+                    <div class="col-md-7">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="large-service-icon">🔧</div>
+                            <div>
+                                <h4 class="fw-bold mb-1">${getServiceName(booking)}</h4>
+                                <p class="text-muted mb-1">
+                                    Booking ID: #${booking.bookingId}
+                                </p>
+                                <p class="mb-0">
+                                    📅 ${formatDate(getBookingDate(booking))}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5 mt-4 mt-md-0">
+                        <div class="status-box">
+                            <small class="text-muted">Technician</small>
+                            <h6 class="fw-bold">${technicianName}</h6>
+
+                            <small class="text-muted">Booking Amount</small>
+                            <h5 class="text-primary fw-bold mb-1">
+                                ${money(getBookingAmount(booking))}
+                            </h5>
+
+                            <small class="text-muted">
+                                Payment: ${booking.paymentStatus || "Pending"}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="row text-center g-2">
+                    ${getProgress(status)}
+                </div>
+
+                <div class="mt-4 d-flex flex-wrap gap-2">
+                    <a href="/Home/Bookings" class="btn btn-primary">
+                        View Booking Details
+                    </a>
+                </div>
+
+                ${booking.cancellationReason ? 
+                    <div class="alert alert-warning mt-3 mb-0">
+                        <strong>Cancellation Reason:</strong>
+                        ${booking.cancellationReason}
+                        <br>
+                        <strong>Refund Status:</strong>
+                        ${booking.refundStatus || "Not available"}
+                    </div> : ""}
+            </div>;
+    }
+
+    function renderRecentBookings(bookings) {
+        const container = document.getElementById("recentBookings");
+
+        if (!bookings.length) {
+            container.innerHTML = 
+                <div class="empty-state">
+                    <h5>No Bookings Yet</h5>
+                    <p class="text-muted">Your service bookings will appear here.</p>
+                    <a href="/Home/BookService" class="btn btn-primary">
+                        Book Your First Service
+                    </a>
+                </div>;
+            return;
+        }
+
+        const recent = [...bookings]
+            .sort((a, b) =>
+                new Date(getBookingDate(b)) - new Date(getBookingDate(a))
+            )
+            .slice(0, 5);
+
+        container.innerHTML = recent.map(booking => 
+            <div class="recent-booking">
+                <div class="booking-icon">🔧</div>
+
+                <div class="flex-grow-1">
+                    <h6 class="fw-bold mb-1">
+                        ${getServiceName(booking)}
+                    </h6>
+
+                    <div class="booking-meta">
+                        #${booking.bookingId} · ${formatDate(getBookingDate(booking))}
+                    </div>
+
+                    <div class="booking-meta mt-1">
+                        Amount: ${money(getBookingAmount(booking))}
+                        · Payment: ${booking.paymentStatus || "Pending"}
+                    </div>
+                </div>
+
+                <span class="badge ${getStatusClass(booking.status)}">
+                    ${booking.status || "Requested"}
+                </span>
+            </div>
+        ).join("");
+    }
+
+    document.addEventListener("DOMContentLoaded", loadDashboard);
+</script>

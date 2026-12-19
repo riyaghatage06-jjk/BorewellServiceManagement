@@ -1,0 +1,366 @@
+```cshtml
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - BorewellCare</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/BorewellService.Web.styles.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            --bc-navy: #102B4E;
+            --bc-navy-hover: #193F6B;
+            --bc-navy-dark: #0A1D35;
+            --bc-light: #EAF1F8;
+            --bc-border: #C9D8E8;
+        }
+
+        body {
+            background: #F5F7FA;
+            color: #1E293B;
+            font-family: "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bc-navbar {
+            background: var(--bc-navy);
+            padding: 13px 0;
+            box-shadow: 0 4px 15px rgba(10, 29, 53, 0.15);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .bc-brand {
+            color: #ffffff !important;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .bc-brand span {
+            color: #AFCBE8;
+        }
+
+        .bc-navbar .nav-link {
+            color: rgba(255,255,255,0.85) !important;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 13px !important;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .bc-navbar .nav-link:hover,
+        .bc-navbar .nav-link.active {
+            background: rgba(255,255,255,0.15);
+            color: #ffffff !important;
+        }
+
+        .bc-login-btn {
+            background: #ffffff;
+            color: var(--bc-navy) !important;
+            border: 1px solid #ffffff;
+            padding: 9px 25px;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.25s ease;
+        }
+
+        .bc-login-btn:hover {
+            background: #EAF1F8;
+            color: var(--bc-navy) !important;
+            transform: translateY(-2px);
+        }
+
+        .bc-logout-btn {
+            background: transparent;
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.65);
+            padding: 9px 23px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .bc-logout-btn:hover {
+            background: #ffffff;
+            color: var(--bc-navy);
+            border-color: #ffffff;
+        }
+
+        .bc-main {
+            flex: 1;
+            width: 100%;
+            padding-top: 28px;
+            padding-bottom: 40px;
+        }
+
+        .bc-footer {
+            background: var(--bc-navy-dark);
+            color: #D5DEEA;
+            padding: 22px 0;
+            margin-top: auto;
+            border-top: 3px solid var(--bc-navy-hover);
+        }
+
+        .bc-footer strong {
+            color: #ffffff;
+            font-size: 16px;
+        }
+
+        .bc-footer a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .bc-footer a:hover {
+            color: #AFCBE8;
+            text-decoration: underline;
+        }
+
+        .bc-navbar .navbar-toggler {
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 7px 10px;
+        }
+
+        .bc-navbar .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.2rem rgba(255,255,255,0.2);
+        }
+
+        .bc-navbar .navbar-toggler-icon {
+            filter: brightness(0) invert(1);
+        }
+
+        @@media (max-width: 991px) {
+            .bc-navbar .navbar-nav {
+                padding-top: 12px;
+            }
+
+            .bc-navbar .nav-link {
+                padding: 11px 13px !important;
+            }
+
+            .bc-auth {
+                margin-top: 12px;
+                margin-bottom: 5px;
+            }
+
+            .bc-login-btn,
+            .bc-logout-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar navbar-expand-lg bc-navbar">
+            <div class="container">
+
+                <a class="navbar-brand bc-brand"
+                   href="/Home/Index">
+                    💧 Borewell<span>Care</span>
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1"
+                        id="navbarLinks">
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Home/Index">Home</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Home/Services">Services</a>
+                        </li>
+
+                    </ul>
+
+                    <div class="ms-lg-3 bc-auth" id="authButton">
+
+                        <a class="btn bc-login-btn" href="/Home/Login">
+                            Login
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="bc-main">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="bc-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+
+            <div>
+                <strong>💧 BorewellCare</strong>
+                <span class="ms-2 small">Professional Borewell Services</span>
+            </div>
+
+            <div class="small">
+                &copy; 2026 BorewellCare.
+                All rights reserved.
+
+                <a href="/Home/Privacy" class="ms-2">
+                    Privacy Policy
+                </a>
+            </div>
+
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const token = sessionStorage.getItem("jwtToken");
+            const role = sessionStorage.getItem("userRole");
+
+            const navbarLinks = document.getElementById("navbarLinks");
+            const authButton = document.getElementById("authButton");
+
+            const currentPath = window.location.pathname.toLowerCase();
+
+            // Pages accessible without login.
+            const publicPages = [
+                "/home/login",
+                "/home/index",
+                "/home/services",
+                "/home/register",
+                "/home/forgotpassword"
+            ];
+
+            // Allow visitors to access public pages.
+            if (!token || !role) {
+
+                if (!publicPages.includes(currentPath)) {
+                    window.location.replace("/Home/Login");
+                    return;
+                }
+
+                // Highlight active public navigation link.
+                navbarLinks.querySelectorAll(".nav-link").forEach(link => {
+
+                    const linkPath =
+                        new URL(link.href).pathname.toLowerCase();
+
+                    if (linkPath === currentPath) {
+                        link.classList.add("active");
+                    }
+                });
+
+                return;
+            }
+
+            let links = "";
+
+            if (role === "Customer") {
+
+                links = `
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Home/BookService">
+                            Book Service
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Home/Bookings">
+                            My Bookings
+                        </a>
+                    </li>
+                `;
+            }
+
+            else if (role === "Technician") {
+
+                links = `
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Home/TechnicianDashboard">
+                            Technician Dashboard
+                        </a>
+                    </li>
+                `;
+            }
+
+            else if (role === "Admin") {
+
+                links = `
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Home/AdminDashboard">
+                            Admin Dashboard
+                        </a>
+                    </li>
+                `;
+            }
+
+            navbarLinks.insertAdjacentHTML("beforeend", links);
+
+            authButton.innerHTML = `
+                <button type="button"
+                        class="btn bc-logout-btn"
+                        onclick="logoutUser()">
+                    Logout
+                </button>
+            `;
+
+            // Highlight active navigation link.
+            navbarLinks.querySelectorAll(".nav-link").forEach(link => {
+
+                const linkPath =
+                    new URL(link.href).pathname.toLowerCase();
+
+                if (linkPath === currentPath) {
+                    link.classList.add("active");
+                }
+            });
+
+        });
+
+        function logoutUser() {
+
+            [
+                "jwtToken",
+                "userId",
+                "userName",
+                "userRole"
+            ].forEach(key => sessionStorage.removeItem(key));
+
+            window.location.replace("/Home/Login");
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
+```

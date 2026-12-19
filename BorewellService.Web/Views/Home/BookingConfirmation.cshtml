@@ -1,0 +1,149 @@
+﻿@{
+    ViewData["Title"] = "Booking Confirmed";
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7">
+
+            <div class="bg-white rounded-4 shadow-sm p-5 text-center">
+
+                <div style="font-size: 70px;">
+                    ✅
+                </div>
+
+                <h1 class="fw-bold text-success mt-3">
+                    Booking Request Submitted!
+                </h1>
+
+                <p class="text-muted">
+                    Your borewell service request has been recorded.
+                    A technician can be assigned to your request.
+                </p>
+
+
+                <hr class="my-4" />
+
+
+                <div class="text-start">
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-5 fw-semibold">
+                            Customer Name
+                        </div>
+
+                        <div class="col-sm-7">
+                            @ViewBag.CustomerName
+                        </div>
+
+                    </div>
+
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-5 fw-semibold">
+                            Phone Number
+                        </div>
+
+                        <div class="col-sm-7">
+                            @ViewBag.PhoneNumber
+                        </div>
+
+                    </div>
+
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-5 fw-semibold">
+                            Service
+                        </div>
+
+                        <div class="col-sm-7">
+                            @ViewBag.Service
+                        </div>
+
+                    </div>
+
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-5 fw-semibold">
+                            Preferred Date
+                        </div>
+
+                        <div class="col-sm-7">
+                            @ViewBag.BookingDate
+                        </div>
+
+                    </div>
+
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-5 fw-semibold">
+                            Location
+                        </div>
+
+                        <div class="col-sm-7">
+                            @ViewBag.Address
+                        </div>
+
+                    </div>
+
+
+                    <div class="row mb-3">
+
+                        <div class="col-sm-5 fw-semibold">
+                            Requirement
+                        </div>
+
+                        <div class="col-sm-7">
+                            @ViewBag.Description
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="alert alert-info text-start mt-4">
+
+                    <strong>Booking Status:</strong>
+
+                    <span class="badge bg-warning text-dark">
+                        Requested
+                    </span>
+
+                    <br />
+
+                    <small>
+                        Your request is waiting for technician assignment.
+                    </small>
+
+                </div>
+
+
+                <div class="mt-4">
+
+                    <a asp-action="Bookings"
+                       class="btn btn-primary me-2">
+                        View My Bookings
+                    </a>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Back to Home
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

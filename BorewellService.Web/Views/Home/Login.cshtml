@@ -1,0 +1,199 @@
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6 col-lg-5">
+
+            <div class="auth-card">
+
+                <div class="text-center mb-4">
+
+                    <div class="auth-icon">
+                        💧
+                    </div>
+
+                    <h2 class="fw-bold mt-3">
+                        Welcome Back
+                    </h2>
+
+                    <p class="text-muted">
+                        Login to manage your borewell services.
+                    </p>
+
+                </div>
+
+
+                <form id="loginForm">
+
+    <div class="mb-3">
+
+        <label class="form-label fw-semibold">
+            Email Address
+        </label>
+
+        <input type="email"
+       id="email"
+       class="form-control"
+       placeholder="Enter your email"
+       required>
+
+    </div>
+
+
+    <div class="mb-3">
+
+        <label class="form-label fw-semibold">
+            Password
+        </label>
+
+        <input type="password"
+       id="password"
+       class="form-control"
+       placeholder="Enter your password"
+       required>
+
+    </div>
+
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div class="form-check">
+
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="rememberMe">
+
+            <label class="form-check-label"
+                   for="rememberMe">
+
+                Remember me
+
+            </label>
+
+        </div>
+
+        <a asp-controller="Home"
+   asp-action="ForgotPassword"
+   class="text-decoration-none">
+    Forgot Password?
+</a>
+
+    </div>
+
+
+    <div id="loginMessage"
+         class="mb-3">
+    </div>
+
+
+    <div class="d-grid">
+
+    <button type="submit"
+            class="btn btn-primary btn-lg">
+
+        Login
+
+    </button>
+
+</div>
+
+</form>
+
+
+                <div class="text-center mt-4">
+
+                    <span class="text-muted">
+                        Don't have an account?
+                    </span>
+
+                    <a asp-action="Register"
+                       class="fw-semibold">
+                        Register
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+const API_URL = "https://localhost:7255";
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("loginMessage");
+
+    const loginData = {
+        email: email,
+        password: password
+    };
+
+    try {
+        const response = await fetch(
+            API_URL + "/api/Auth/login",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify(loginData)
+            }
+        );
+
+        const data = await response.json();
+
+        if (response.ok) {
+            sessionStorage.setItem("jwtToken", data.token);
+            sessionStorage.setItem("userId", data.userId);
+            sessionStorage.setItem("userName", data.fullName);
+            sessionStorage.setItem("userRole", data.role);
+
+            message.innerHTML =
+                '<div class="alert alert-success">' +
+                'Login successful! Redirecting...' +
+                '</div>';
+
+            setTimeout(function() {
+    if (data.role === "Technician") {
+        window.location.href = "/Home/TechnicianDashboard";
+    }
+    else if (data.role === "Admin") {
+        window.location.href = "/Home/AdminDashboard";
+    }
+    else {
+        window.location.href = "/Home/Dashboard";
+    }
+}, 1000);
+        }
+        else {
+            message.innerHTML =
+                '<div class="alert alert-danger">' +
+                (data.message || "Invalid email or password.") +
+                '</div>';
+        }
+    }
+    catch (error) {
+        console.error(error);
+
+        message.innerHTML =
+            '<div class="alert alert-danger">' +
+            'Unable to connect to the backend API.' +
+            '<br><small>' + error.message + '</small>' +
+            '</div>';
+    }
+});
+</script>

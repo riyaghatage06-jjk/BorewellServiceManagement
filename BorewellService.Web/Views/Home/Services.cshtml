@@ -1,0 +1,422 @@
+﻿
+@{
+    ViewData["Title"] = "Services";
+}
+
+<div class="services-page">
+    <div class="container py-5">
+
+        <!-- PAGE HEADER -->
+        <div class="text-center mb-5">
+            <span class="section-label">BOREWELLCARE SERVICES</span>
+            <h1 class="services-heading mt-2">Our Borewell Services</h1>
+            <p class="services-subtitle">
+                Reliable borewell solutions with professional technicians
+                and convenient online booking.
+            </p>
+            <div class="heading-line"></div>
+        </div>
+
+        <!-- IMPORTANT PRICING INFORMATION -->
+        <div class="pricing-notice mb-5">
+            <div class="notice-icon">ℹ️</div>
+            <div>
+                <h6 class="fw-bold mb-1">Important Pricing Information</h6>
+                <p class="mb-0">
+                    Displayed prices are indicative base prices, not fixed final prices.
+                    Actual charges may vary depending on the work required, actual
+                    drilling depth and transportation.
+                </p>
+            </div>
+        </div>
+
+        <!-- SERVICES -->
+        <div id="servicesContainer" class="row g-4">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-3 text-muted">Loading available services...</p>
+            </div>
+        </div>
+
+        <!-- BOTTOM INFORMATION -->
+        <div class="service-footer-note mt-5 text-center">
+            <h5 class="fw-bold">Need a borewell service?</h5>
+            <p class="mb-3">
+                Choose your required service and book a professional technician easily.
+            </p>
+            <a href="/Home/BookService" class="btn btn-navy">
+                Book a Service <span class="ms-1">→</span>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .services-page {
+        background: #F5F7FA;
+        min-height: 80vh;
+    }
+
+    .section-label {
+        display: inline-block;
+        color: #193F6B;
+        background: #EAF1F8;
+        padding: 8px 18px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+    }
+
+    .services-heading {
+        color: #102B4E;
+        font-size: clamp(30px, 4vw, 42px);
+        font-weight: 800;
+    }
+
+    .services-subtitle {
+        color: #64748B;
+        max-width: 620px;
+        margin: 10px auto 0;
+        line-height: 1.7;
+    }
+
+    .heading-line {
+        width: 65px;
+        height: 4px;
+        background: #193F6B;
+        border-radius: 10px;
+        margin: 20px auto 0;
+    }
+
+    .pricing-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        background: #EAF1F8;
+        border: 1px solid #C9D8E8;
+        border-left: 5px solid #102B4E;
+        border-radius: 12px;
+        padding: 20px 22px;
+        color: #102B4E;
+    }
+
+    .notice-icon {
+        font-size: 25px;
+        flex-shrink: 0;
+    }
+
+    .pricing-notice p {
+        color: #52657A;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .service-card {
+        height: 100%;
+        border: 1px solid #E1E8F0;
+        border-radius: 18px;
+        background: #FFFFFF;
+        box-shadow: 0 5px 18px rgba(16, 43, 78, 0.06);
+        transition: all 0.3s ease;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .service-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: #102B4E;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s ease;
+    }
+
+    .service-card:hover {
+        transform: translateY(-7px);
+        box-shadow: 0 14px 30px rgba(16, 43, 78, 0.13);
+        border-color: #C9D8E8;
+    }
+
+    .service-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .service-card .card-body {
+        padding: 25px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .service-icon {
+        width: 78px;
+        height: 78px;
+        border-radius: 20px;
+        background: #EAF1F8;
+        border: 1px solid #D9E5F0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        margin: 0 auto 22px;
+        transition: 0.3s;
+    }
+
+    .service-card:hover .service-icon {
+        background: #102B4E;
+        transform: scale(1.05);
+    }
+
+    .service-card h4 {
+        color: #102B4E;
+        font-size: 20px;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .service-description {
+        color: #718096;
+        font-size: 14px;
+        line-height: 1.7;
+        min-height: 48px;
+    }
+
+    .price-box {
+        width: 100%;
+        background: #F5F7FA;
+        border: 1px solid #E1E8F0;
+        border-radius: 12px;
+        padding: 15px 10px;
+        margin: 18px 0;
+    }
+
+    .price {
+        font-size: 23px;
+        font-weight: 800;
+        color: #102B4E;
+    }
+
+    .price-label {
+        font-size: 12px;
+        color: #718096;
+        margin-top: 4px;
+        font-weight: 600;
+    }
+
+    .book-btn {
+        width: 100%;
+        border-radius: 10px;
+        padding: 11px 18px;
+        font-weight: 700;
+        background: #102B4E;
+        border: 1px solid #102B4E;
+        color: #FFFFFF;
+        transition: 0.3s;
+        margin-top: auto;
+    }
+
+    .book-btn:hover {
+        background: #193F6B;
+        border-color: #193F6B;
+        color: #FFFFFF;
+        transform: translateY(-2px);
+    }
+
+    .service-footer-note {
+        background: #FFFFFF;
+        border: 1px solid #E1E8F0;
+        border-radius: 18px;
+        padding: 35px 20px;
+        box-shadow: 0 5px 18px rgba(16, 43, 78, 0.05);
+    }
+
+    .service-footer-note h5 {
+        color: #102B4E;
+    }
+
+    .service-footer-note p {
+        color: #718096;
+    }
+
+    .btn-navy {
+        background: #102B4E;
+        color: #FFFFFF;
+        border: 1px solid #102B4E;
+        border-radius: 10px;
+        padding: 11px 24px;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+    .btn-navy:hover {
+        background: #193F6B;
+        border-color: #193F6B;
+        color: #FFFFFF;
+        transform: translateY(-2px);
+    }
+
+    .empty-services {
+        background: #FFFFFF;
+        border: 1px solid #E1E8F0;
+        border-radius: 15px;
+        padding: 35px;
+        color: #102B4E;
+    }
+
+    @@media (max-width: 576px) {
+        .pricing-notice {
+            padding: 16px;
+        }
+
+        .service-card .card-body {
+            padding: 22px 17px;
+        }
+
+        .service-footer-note {
+            padding: 28px 16px;
+        }
+    }
+</style>
+
+<script>
+    const API_URL = "https://localhost:7255";
+
+    const serviceIcons = {
+        "Borewell Drilling": "🛠️",
+        "Borewell Cleaning": "🧹",
+        "Pump Installation": "⚙️",
+        "Pump Repair": "🔧",
+        "Borewell Inspection": "🔍",
+        "Water Level Measurement": "💧",
+        "Pipe Installation": "🔩",
+        "Borewell Maintenance": "🛠️"
+    };
+
+    async function loadServices() {
+        const container = document.getElementById("servicesContainer");
+
+        try {
+            const response = await fetch(API_URL + "/api/Services");
+
+            if (!response.ok) {
+                throw new Error("Unable to load services.");
+            }
+
+            const services = await response.json();
+
+            const activeServices = (services || []).filter(
+                service => service.isActive
+            );
+
+            if (activeServices.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center">
+                        <div class="empty-services">
+                            <h5 class="fw-bold">No Services Available</h5>
+                            <p class="text-muted mb-0">
+                                Our services are currently unavailable.
+                                Please check again later.
+                            </p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = "";
+
+            activeServices.forEach(service => {
+                let priceText = "";
+                let priceLabel = "";
+
+                if (service.pricePerFoot > 0) {
+                    priceText = "₹" +
+                        service.pricePerFoot.toLocaleString("en-IN") + " / ft";
+                    priceLabel = "Base Price per Foot";
+                }
+                else if (service.basePrice > 0) {
+                    priceText = "₹" +
+                        service.basePrice.toLocaleString("en-IN");
+                    priceLabel = "Base Price";
+                }
+                else {
+                    priceText = "On Inspection";
+                    priceLabel = "Indicative Pricing";
+                }
+
+                const icon = serviceIcons[service.serviceName] || "🔧";
+
+                const card = document.createElement("div");
+                card.className = "col-md-6 col-lg-4";
+
+                card.innerHTML = `
+                    <div class="card service-card">
+                        <div class="card-body">
+
+                            <div class="service-icon">${icon}</div>
+
+                            <h4 class="fw-bold">
+                                ${escapeHtml(service.serviceName)}
+                            </h4>
+
+                            <p class="service-description">
+                                ${escapeHtml(service.description || "Professional service provided by experienced technicians.")}
+                            </p>
+
+                            <div class="price-box">
+                                <div class="price">${priceText}</div>
+                                <div class="price-label">${priceLabel}</div>
+                            </div>
+
+                            <a href="/Home/BookService?serviceId=${encodeURIComponent(service.serviceId)}"
+                               class="btn book-btn">
+                                Book Service <span class="ms-1">→</span>
+                            </a>
+
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+        catch (error) {
+            console.error(error);
+
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="alert alert-danger text-center">
+                        <strong>Unable to Load Services</strong>
+                        <p class="mb-0 mt-1">
+                            Please make sure the API server is running and try again.
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            };
+
+            return entities[character];
+        });
+    }
+
+    loadServices();
+</script>

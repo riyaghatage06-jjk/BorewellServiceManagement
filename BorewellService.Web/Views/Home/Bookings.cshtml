@@ -1,0 +1,1759 @@
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<style>
+    body {
+        background: #F5F7FA;
+    }
+
+    .page-title {
+        color: #102B4E;
+        font-weight: 800;
+    }
+
+    .booking-card, .summary-card {
+        background: #fff;
+        border: 1px solid #E1E8F0;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 5px 18px rgba(16,43,78,.05);
+    }
+
+    .summary-card {
+        height: 100%;
+    }
+
+    .summary-number {
+        font-size: 25px;
+        font-weight: 800;
+        color: #102B4E;
+    }
+
+    .summary-label {
+        color: #64748B;
+        font-size: 14px;
+    }
+
+    .service-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        background: #EAF1F8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        flex-shrink: 0;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-requested {
+        background: #FFF3CD;
+        color: #856404;
+    }
+
+    .status-assigned, .status-accepted {
+        background: #E7F1FF;
+        color: #0D6EFD;
+    }
+
+    .status-way {
+        background: #E8F4FF;
+        color: #087990;
+    }
+
+    .status-work {
+        background: #F0E7FF;
+        color: #6F42C1;
+    }
+
+    .status-completed, .status-closed {
+        background: #D1E7DD;
+        color: #0F5132;
+    }
+
+    .status-payment {
+        background: #CFF4FC;
+        color: #055160;
+    }
+
+    .status-cancelled {
+        background: #F8D7DA;
+        color: #842029;
+    }
+
+    .final-bill {
+        background: #ECFDF3;
+        border: 1px solid #B7EBC6;
+        border-radius: 12px;
+        padding: 16px;
+    }
+
+    .final-amount {
+        color: #198754;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .amount-box, .technician-box {
+        background: #F5F7FA;
+        border-radius: 12px;
+        padding: 15px;
+    }
+
+    .empty-box, .loading-box {
+        background: #fff;
+        border: 1px dashed #C9D8E8;
+        border-radius: 16px;
+        padding: 45px;
+        text-align: center;
+        color: #64748B;
+    }
+
+    .tracking-step {
+        position: relative;
+        padding-left: 42px;
+        padding-bottom: 22px;
+    }
+
+    .tracking-step:last-child {
+        padding-bottom: 0;
+    }
+
+    .tracking-step:before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        top: 27px;
+        width: 2px;
+        height: calc(100% - 4px);
+        background: #DEE2E6;
+    }
+
+    .tracking-step:last-child:before {
+        display: none;
+    }
+
+    .tracking-dot {
+        position: absolute;
+        left: 2px;
+        top: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #DEE2E6;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .tracking-step.active .tracking-dot {
+        background: #102B4E;
+    }
+
+    .tracking-step.completed .tracking-dot {
+        background: #198754;
+    }
+
+    .bill-table td {
+        padding: 11px;
+    }
+
+    .bill-section {
+        background: #EAF1F8;
+        font-weight: 700;
+        color: #102B4E;
+    }
+
+    .booking-review-area {
+        background: #F5F7FA;
+        border: 1px solid #C9D8E8;
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .booking-review-area h5 {
+        color: #102B4E;
+        font-weight: 700;
+    }
+
+    .inline-stars {
+        display: flex;
+        gap: 8px;
+        margin: 12px 0;
+    }
+
+    .inline-star {
+        border: 0;
+        background: transparent;
+        color: #D6D9DF;
+        font-size: 34px;
+        cursor: pointer;
+        padding: 0;
+        transition: .2s;
+    }
+
+    .inline-star:hover {
+        transform: scale(1.15);
+    }
+
+    .inline-star.selected {
+        color: #FFC107;
+    }
+
+    .inline-review-text {
+        color: #64748B;
+        font-size: 14px;
+    }
+
+    .submitted-review {
+        background: #FFFFFF;
+        border: 1px solid #E1E8F0;
+        border-radius: 10px;
+        padding: 15px;
+    }
+
+    .review-stars-display {
+        color: #FFC107;
+        font-size: 23px;
+        letter-spacing: 2px;
+    }
+
+    .btn-navy {
+        background: #102B4E;
+        color: #fff;
+        border: 1px solid #102B4E;
+        font-weight: 600;
+    }
+
+    .btn-navy:hover {
+        background: #193F6B;
+        border-color: #193F6B;
+        color: #fff;
+    }
+
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+
+        #trackingContent, #trackingContent * {
+            visibility: visible;
+        }
+
+        #trackingContent {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .booking-card {
+            padding: 16px;
+        }
+
+        .summary-card {
+            padding: 16px;
+        }
+    }
+</style>
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h1 class="page-title mb-2">My Bookings</h1>
+            <p class="text-muted mb-0">
+                Track your borewell service requests and final bills.
+            </p>
+        </div>
+
+        <a href="/Home/BookService" class="btn btn-navy px-4">
+            + Book New Service
+        </a>
+    </div>
+
+    <div class="alert alert-info mb-4">
+        <strong>Pricing information:</strong>
+        Displayed estimates are indicative base prices, not fixed final prices.
+        The final amount depends on the service performed, actual drilling depth
+        where applicable, and transportation charges.
+        Transportation is charged separately.
+    </div>
+
+    <div class="row g-3 mb-5">
+
+        <div class="col-md-3 col-6">
+            <div class="summary-card">
+                <div class="summary-number" id="totalBookings">0</div>
+                <div class="summary-label">Total Bookings</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="summary-card">
+                <div class="summary-number" id="activeBookings">0</div>
+                <div class="summary-label">Active Bookings</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="summary-card">
+                <div class="summary-number" id="completedBookings">0</div>
+                <div class="summary-label">Completed</div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <div class="summary-card">
+                <div class="summary-number" id="totalSpent">₹0</div>
+                <div class="summary-label">Total Final Amount</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="bookingsContainer">
+        <div class="loading-box">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-3 mb-0">Loading your bookings...</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- BOOKING TRACKING AND BILL MODAL -->
+<div class="modal fade" id="trackingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-bold" id="trackingTitle">
+                        Booking Details
+                    </h5>
+                    <small class="text-muted" id="trackingBookingId"></small>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body" id="trackingContent"></div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = "https://localhost:7255";
+
+    let customerBookings = [];
+    const inlineRatings = {};
+
+    document.addEventListener("DOMContentLoaded", loadCustomerBookings);
+
+
+    // ==========================================
+    // LOAD CUSTOMER BOOKINGS
+    // ==========================================
+
+    async function loadCustomerBookings() {
+
+        const token = sessionStorage.getItem("jwtToken");
+        const userId = sessionStorage.getItem("userId");
+        const role = sessionStorage.getItem("userRole");
+
+        if (!token || !userId) {
+            window.location.href = "/Home/Login";
+            return;
+        }
+
+        if (role !== "Customer") {
+            window.location.href =
+                role === "Technician"
+                    ? "/Home/TechnicianDashboard"
+                    : role === "Admin"
+                        ? "/Home/AdminDashboard"
+                        : "/Home/Login";
+
+            return;
+        }
+
+        try {
+
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                Accept: "application/json"
+            };
+
+            const customerResponse = await fetch(
+                `${API_URL}/api/Customers`,
+                { headers }
+            );
+
+            if (customerResponse.status === 401 ||
+                customerResponse.status === 403) {
+                logoutUser();
+                return;
+            }
+
+            if (!customerResponse.ok) {
+                throw new Error("Unable to load customer profile.");
+            }
+
+            const customers = await customerResponse.json();
+
+            const customer = customers.find(
+                c => Number(c.userId) === Number(userId)
+            );
+
+            if (!customer) {
+                throw new Error("Customer profile not found.");
+            }
+
+            const bookingResponse = await fetch(
+                `${API_URL}/api/Bookings/customer/${customer.customerId}`,
+                { headers }
+            );
+
+            if (bookingResponse.status === 401 ||
+                bookingResponse.status === 403) {
+                logoutUser();
+                return;
+            }
+
+            if (!bookingResponse.ok) {
+                throw new Error("Unable to load bookings.");
+            }
+
+            customerBookings = await bookingResponse.json();
+
+            if (!Array.isArray(customerBookings)) {
+                throw new Error("Invalid bookings response from server.");
+            }
+
+            customerBookings.sort((a, b) =>
+                new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+            );
+
+            displaySummary(customerBookings);
+            displayBookings(customerBookings);
+
+        } catch (error) {
+
+            console.error("Bookings loading error:", error);
+
+            document.getElementById("bookingsContainer").innerHTML = `
+                <div class="alert alert-danger">
+                    <strong>Unable to load bookings.</strong>
+                    <br>
+                    <small>${escapeHtml(error.message)}</small>
+                </div>`;
+        }
+    }
+
+
+    // ==========================================
+    // SUMMARY
+    // ==========================================
+
+    function displaySummary(bookings) {
+
+        const activeStatuses = [
+            "Requested",
+            "Assigned",
+            "Accepted",
+            "On The Way",
+            "Work Started"
+        ];
+
+        const completed = bookings.filter(b =>
+            ["Completed", "Payment", "Closed"].includes(b.status)
+        );
+
+        const totalSpent = completed.reduce(
+            (sum, b) => sum + Number(b.finalAmount || 0),
+            0
+        );
+
+        document.getElementById("totalBookings").textContent =
+            bookings.length;
+
+        document.getElementById("activeBookings").textContent =
+            bookings.filter(b => activeStatuses.includes(b.status)).length;
+
+        document.getElementById("completedBookings").textContent =
+            completed.length;
+
+        document.getElementById("totalSpent").textContent =
+            "₹" + totalSpent.toLocaleString("en-IN");
+    }
+
+
+    // ==========================================
+    // DISPLAY BOOKINGS
+    // ==========================================
+
+    function displayBookings(bookings) {
+
+        const container = document.getElementById("bookingsContainer");
+
+        if (!bookings.length) {
+
+            container.innerHTML = `
+                <div class="empty-box">
+                    <div style="font-size:45px">📋</div>
+
+                    <h4 class="fw-bold mt-3">No Bookings Yet</h4>
+
+                    <p>You haven't booked any borewell service yet.</p>
+
+                    <a href="/Home/BookService" class="btn btn-navy mt-2">
+                        Book Your First Service
+                    </a>
+                </div>`;
+
+            return;
+        }
+
+        container.innerHTML = bookings.map(createBookingCard).join("");
+
+        loadBookingReviews(bookings);
+    }
+
+
+    // ==========================================
+    // BOOKING CARD
+    // ==========================================
+
+    function createBookingCard(booking) {
+
+        const serviceName = escapeHtml(
+            booking.service?.serviceName || "Borewell Service"
+        );
+
+        const technicianName = escapeHtml(
+            booking.technician?.user?.fullName || "Not assigned yet"
+        );
+
+        const businessName = escapeHtml(
+            booking.technician?.businessName || ""
+        );
+
+        const estimatedAmount = Number(booking.estimatedAmount || 0);
+        const finalAmount = Number(booking.finalAmount || 0);
+
+        // Borewell details
+        const purpose = escapeHtml(
+            booking.purposeOfBorewell || "Not provided"
+        );
+
+        const technique = escapeHtml(
+            booking.drillingTechnique || "Not provided"
+        );
+
+        const property = escapeHtml(
+            booking.propertyType || "Not provided"
+        );
+
+        const statusClass = getStatusClass(booking.status);
+
+        const showTrack = booking.status !== "Cancelled";
+
+        const isCompleted = [
+            "Completed",
+            "Payment",
+            "Closed"
+        ].includes(booking.status);
+
+        const isPaid =
+            String(booking.paymentStatus || "").toLowerCase() === "paid";
+
+        const canPay =
+            finalAmount > 0 &&
+            ["Completed", "Payment"].includes(booking.status) &&
+            !isPaid;
+
+        return `
+            <div class="booking-card mb-4">
+
+                <div class="row align-items-start">
+
+                    <div class="col-md-8">
+
+                        <div class="d-flex gap-3">
+
+                            <div class="service-icon">🔧</div>
+
+                            <div>
+                                <h4 class="fw-bold mb-1">${serviceName}</h4>
+
+                                <div class="text-muted">
+                                    Booking #${booking.bookingId}
+                                </div>
+
+                                <div class="small text-muted mt-1">
+                                    Booked on ${formatDate(booking.createdAt)}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row g-3 mt-3">
+
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">Booking Date</small>
+                                <strong>${formatDate(booking.bookingDate)}</strong>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">Technician</small>
+                                <strong>${technicianName}</strong>
+
+                                ${businessName
+                                    ? `<small class="text-muted d-block">${businessName}</small>`
+                                    : ""}
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">Status</small>
+
+                                <span class="status-badge ${statusClass}">
+                                    ${escapeHtml(booking.status || "Requested")}
+                                </span>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">
+                                    Indicative Estimate
+                                </small>
+
+                                <strong>
+                                    ₹${estimatedAmount.toLocaleString("en-IN")}
+                                </strong>
+
+                                <small class="text-muted d-block">
+                                    Final charges may vary.
+                                </small>
+                            </div>
+
+                        </div>
+
+                        <!-- BOREWELL DETAILS -->
+
+                        <div class="mt-3 p-3 rounded-3"
+                             style="background:#F0F5FA;">
+
+                            <h6 class="fw-bold mb-3" style="color:#102B4E;">
+                                Borewell Details
+                            </h6>
+
+                            <div class="row g-3">
+
+                                <div class="col-sm-4">
+                                    <small class="text-muted d-block">
+                                        Purpose
+                                    </small>
+                                    <strong>${purpose}</strong>
+                                </div>
+
+                                <div class="col-sm-4">
+                                    <small class="text-muted d-block">
+                                        Drilling Technique
+                                    </small>
+                                    <strong>${technique}</strong>
+                                </div>
+
+                                <div class="col-sm-4">
+                                    <small class="text-muted d-block">
+                                        Property Type
+                                    </small>
+                                    <strong>${property}</strong>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4 mt-4 mt-md-0">
+
+                        ${finalAmount > 0 ? `
+                            <div class="final-bill mb-3">
+
+                                <small class="text-muted">Final Bill</small>
+
+                                <div class="final-amount">
+                                    ₹${finalAmount.toLocaleString("en-IN")}
+                                </div>
+
+                            </div>
+                        ` : `
+                            <div class="amount-box mb-3">
+
+                                <small class="text-muted">
+                                    Indicative Estimate
+                                </small>
+
+                                <div class="fw-bold fs-5">
+                                    ₹${estimatedAmount.toLocaleString("en-IN")}
+                                </div>
+
+                                <small class="text-muted">
+                                    Final amount will be calculated after service completion.
+                                </small>
+
+                            </div>
+                        `}
+
+                        <div class="d-flex flex-wrap gap-2">
+
+                            ${showTrack ? `
+                                <button class="btn btn-navy flex-grow-1"
+                                        onclick="openTracking(${booking.bookingId})">
+                                    Track Booking
+                                </button>
+                            ` : ""}
+
+                            ${finalAmount > 0 ? `
+                                <button class="btn btn-outline-success"
+                                        onclick="openBill(${booking.bookingId})">
+                                    Bill
+                                </button>
+                            ` : ""}
+
+                        </div>
+
+                        ${canPay ? `
+                            <button class="btn btn-success w-100 mt-2"
+                                    onclick="initiatePayment(${booking.bookingId}, this)">
+                                Pay Now · ₹${finalAmount.toLocaleString("en-IN")}
+                            </button>
+                        ` : isPaid ? `
+                            <div class="alert alert-success mt-2 mb-0">
+                                ✓ Payment completed
+                            </div>
+                        ` : ""}
+
+                    </div>
+
+                </div>
+
+                ${isCompleted && booking.technicianId ? `
+                    <div class="booking-review-area mt-4"
+                         id="review-section-${booking.bookingId}">
+
+                        <div class="text-muted">
+                            <div class="spinner-border spinner-border-sm"></div>
+                            Loading review section...
+                        </div>
+
+                    </div>
+                ` : ""}
+
+            </div>`;
+    }
+
+
+    // ==========================================
+    // INLINE REVIEWS
+    // ==========================================
+
+    async function loadBookingReviews(bookings) {
+
+        const completedBookings = bookings.filter(b =>
+            ["Completed", "Payment", "Closed"].includes(b.status) &&
+            b.technicianId
+        );
+
+        for (const booking of completedBookings) {
+            await loadSingleBookingReview(booking.bookingId);
+        }
+    }
+
+
+    async function loadSingleBookingReview(bookingId) {
+
+        const section = document.getElementById(
+            `review-section-${bookingId}`
+        );
+
+        if (!section) return;
+
+        const token = sessionStorage.getItem("jwtToken");
+
+        try {
+
+            const response = await fetch(
+                `${API_URL}/api/Reviews/booking/${bookingId}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        Accept: "application/json"
+                    }
+                }
+            );
+
+            if (response.status === 401 || response.status === 403) {
+                logoutUser();
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to check review status.");
+            }
+
+            const data = await response.json();
+
+            if (data.exists && data.review) {
+
+                const review = data.review;
+
+                const rating = Math.max(
+                    0,
+                    Math.min(5, Number(review.rating || 0))
+                );
+
+                section.innerHTML = `
+                    <h5>⭐ Your Service Review</h5>
+
+                    <div class="submitted-review mt-3">
+
+                        <div class="review-stars-display">
+                            ${"★".repeat(rating)}${"☆".repeat(5 - rating)}
+                        </div>
+
+                        <p class="mb-0 mt-2">
+                            ${escapeHtml(review.comment || "")}
+                        </p>
+
+                        <small class="text-success d-block mt-2">
+                            ✓ Review submitted successfully
+                        </small>
+
+                    </div>
+                `;
+
+            } else {
+
+                section.innerHTML = `
+                    <h5>⭐ Rate Your Experience</h5>
+
+                    <p class="inline-review-text mb-2">
+                        Your service is completed. Share your experience
+                        with the technician.
+                    </p>
+
+                    <div class="inline-stars">
+                        ${[1, 2, 3, 4, 5].map(rating => `
+                            <button type="button"
+                                    class="inline-star"
+                                    id="star-${bookingId}-${rating}"
+                                    onclick="selectInlineRating(${bookingId}, ${rating})">
+                                ★
+                            </button>
+                        `).join("")}
+                    </div>
+
+                    <div class="fw-semibold mb-3"
+                         id="rating-label-${bookingId}">
+                        Select a rating
+                    </div>
+
+                    <textarea
+                        id="review-comment-${bookingId}"
+                        class="form-control mb-3"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Tell us about your service experience...">
+                    </textarea>
+
+                    <div id="review-message-${bookingId}"></div>
+
+                    <button type="button"
+                            class="btn btn-navy px-4"
+                            id="review-submit-${bookingId}"
+                            onclick="submitInlineReview(${bookingId})">
+                        Submit Review
+                    </button>
+                `;
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            section.innerHTML = `
+                <div class="alert alert-warning mb-0">
+                    Unable to load the review section.
+                    Please refresh the page.
+                </div>
+            `;
+        }
+    }
+
+
+    function selectInlineRating(bookingId, rating) {
+
+        inlineRatings[bookingId] = rating;
+
+        for (let i = 1; i <= 5; i++) {
+
+            const star = document.getElementById(
+                `star-${bookingId}-${i}`
+            );
+
+            if (star) {
+                star.classList.toggle("selected", i <= rating);
+            }
+        }
+
+        const labels = [
+            "",
+            "Poor",
+            "Fair",
+            "Good",
+            "Very Good",
+            "Excellent"
+        ];
+
+        document.getElementById(
+            `rating-label-${bookingId}`
+        ).textContent = labels[rating];
+    }
+
+
+    async function submitInlineReview(bookingId) {
+
+        const token = sessionStorage.getItem("jwtToken");
+
+        const rating = inlineRatings[bookingId] || 0;
+
+        const comment = document.getElementById(
+            `review-comment-${bookingId}`
+        ).value.trim();
+
+        const button = document.getElementById(
+            `review-submit-${bookingId}`
+        );
+
+        const message = document.getElementById(
+            `review-message-${bookingId}`
+        );
+
+        if (!rating) {
+            message.innerHTML = `
+                <div class="alert alert-warning">
+                    Please select a star rating.
+                </div>`;
+            return;
+        }
+
+        if (!comment) {
+            message.innerHTML = `
+                <div class="alert alert-warning">
+                    Please write your review.
+                </div>`;
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Submitting...";
+
+        try {
+
+            const response = await fetch(
+                `${API_URL}/api/Reviews`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        Accept: "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+
+                    body: JSON.stringify({
+                        bookingId: bookingId,
+                        rating: rating,
+                        comment: comment
+                    })
+                }
+            );
+
+            const data = await response.json().catch(() => ({}));
+
+            if (response.status === 401 || response.status === 403) {
+                logoutUser();
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to submit review."
+                );
+            }
+
+            delete inlineRatings[bookingId];
+
+            await loadSingleBookingReview(bookingId);
+
+        } catch (error) {
+
+            message.innerHTML = `
+                <div class="alert alert-danger">
+                    ${escapeHtml(error.message)}
+                </div>`;
+
+            button.disabled = false;
+            button.textContent = "Submit Review";
+        }
+    }
+
+
+    // ==========================================
+    // PAYMENT
+    // ==========================================
+
+    async function initiatePayment(bookingId, button) {
+
+        const token = sessionStorage.getItem("jwtToken");
+
+        if (!token) {
+            window.location.href = "/Home/Login";
+            return;
+        }
+
+        if (typeof Razorpay === "undefined") {
+            alert("Razorpay Checkout did not load. Refresh the page and try again.");
+            return;
+        }
+
+        const originalText = button?.textContent || "Pay Now";
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Preparing payment...";
+        }
+
+        try {
+
+            const response = await fetch(
+                `${API_URL}/api/Payments/create-order`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ bookingId })
+                }
+            );
+
+            const orderData = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(
+                    orderData.message || "Could not create payment order."
+                );
+            }
+
+            const options = {
+
+                key: orderData.keyId,
+                amount: orderData.amount,
+                currency: orderData.currency || "INR",
+
+                name: "BorewellCare",
+
+                description:
+                    orderData.description || `Payment for booking #${bookingId}`,
+
+                order_id: orderData.orderId,
+
+                handler: async function(paymentResponse) {
+
+                    try {
+
+                        const verifyResponse = await fetch(
+                            `${API_URL}/api/Payments/verify`,
+                            {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    Authorization: `Bearer ${token}`
+                                },
+                                body: JSON.stringify({
+                                    bookingId,
+                                    razorpayOrderId: paymentResponse.razorpay_order_id,
+                                    razorpayPaymentId: paymentResponse.razorpay_payment_id,
+                                    razorpaySignature: paymentResponse.razorpay_signature
+                                })
+                            }
+                        );
+
+                        const verifyData =
+                            await verifyResponse.json().catch(() => ({}));
+
+                        if (!verifyResponse.ok) {
+                            alert(
+                                verifyData.message ||
+                                "Payment verification failed. Please contact support."
+                            );
+                            return;
+                        }
+
+                        alert("Payment verified successfully!");
+
+                        await loadCustomerBookings();
+
+                    } catch (error) {
+
+                        console.error(error);
+
+                        alert(
+                            "Payment was submitted, but verification could not be confirmed. Check your payment status before trying again."
+                        );
+                    }
+                },
+
+                modal: {
+                    ondismiss: function() {
+
+                        if (button) {
+                            button.disabled = false;
+                            button.textContent = originalText;
+                        }
+                    }
+                },
+
+                theme: {
+                    color: "#102B4E"
+                }
+            };
+
+            const checkout = new Razorpay(options);
+
+            checkout.on("payment.failed", function(event) {
+
+                alert(
+                    event.error?.description || "Payment failed. Please try again."
+                );
+
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                }
+            });
+
+            checkout.open();
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                error.message ||
+                "Unable to connect to the payment service. Make sure the API is running."
+            );
+
+            if (button) {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+    }
+
+
+    // ==========================================
+    // TRACKING
+    // ==========================================
+
+    function openTracking(id) {
+
+        const booking = customerBookings.find(
+            b => Number(b.bookingId) === Number(id)
+        );
+
+        if (!booking) {
+            alert("Booking details not found.");
+            return;
+        }
+
+        document.getElementById("trackingTitle").textContent =
+            booking.service?.serviceName || "Booking Details";
+
+        document.getElementById("trackingBookingId").textContent =
+            `Booking #${booking.bookingId}`;
+
+        document.getElementById("trackingContent").innerHTML =
+            createTrackingContent(booking);
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("trackingModal")
+        ).show();
+    }
+
+
+    function createTrackingContent(booking) {
+
+        const statuses = [
+            "Requested",
+            "Assigned",
+            "Accepted",
+            "On The Way",
+            "Work Started",
+            "Completed"
+        ];
+
+        let currentIndex = statuses.indexOf(booking.status);
+
+        if (currentIndex < 0) {
+            currentIndex =
+                ["Closed", "Payment"].includes(booking.status) ? 5 : 0;
+        }
+
+        const timeline = statuses.map((status, index) => {
+
+            const state =
+                index < currentIndex ||
+                (
+                    index === currentIndex &&
+                    ["Completed", "Closed", "Payment"].includes(booking.status)
+                )
+                    ? "completed"
+                    : index === currentIndex
+                        ? "active"
+                        : "";
+
+            return `
+                <div class="tracking-step ${state}">
+
+                    <div class="tracking-dot">
+                        ${index <= currentIndex ? "✓" : index + 1}
+                    </div>
+
+                    <div class="fw-semibold">${status}</div>
+
+                    <small class="text-muted">
+                        ${getStatusDescription(status)}
+                    </small>
+
+                </div>`;
+        }).join("");
+
+        const tech = booking.technician;
+        const finalAmount = Number(booking.finalAmount || 0);
+
+        const isPaid =
+            String(booking.paymentStatus || "").toLowerCase() === "paid";
+
+        const completed =
+            ["Completed", "Payment", "Closed"].includes(booking.status);
+
+        const isPerFootService =
+            Number(booking.service?.pricePerFoot || 0) > 0;
+
+        // Borewell details
+        const borewellDetails = `
+            <div class="amount-box mb-3">
+
+                <h6 class="fw-bold mb-3">Borewell Details</h6>
+
+                <p class="mb-2">
+                    <small class="text-muted d-block">Purpose</small>
+                    <strong>${escapeHtml(booking.purposeOfBorewell || "Not provided")}</strong>
+                </p>
+
+                <p class="mb-2">
+                    <small class="text-muted d-block">Drilling Technique</small>
+                    <strong>${escapeHtml(booking.drillingTechnique || "Not provided")}</strong>
+                </p>
+
+                <p class="mb-0">
+                    <small class="text-muted d-block">Property Type</small>
+                    <strong>${escapeHtml(booking.propertyType || "Not provided")}</strong>
+                </p>
+
+            </div>
+        `;
+
+        return `
+            <div class="row">
+
+                <div class="col-md-7">
+
+                    ${borewellDetails}
+
+                    <h6 class="fw-bold mb-4">Service Progress</h6>
+
+                    ${timeline}
+
+                </div>
+
+                <div class="col-md-5">
+
+                    ${tech ? `
+                        <div class="technician-box mb-3">
+
+                            <small class="text-muted">Assigned Technician</small>
+
+                            <h5 class="fw-bold mt-1">
+                                ${escapeHtml(tech.user?.fullName || "Technician")}
+                            </h5>
+
+                            ${tech.businessName ? `
+                                <div class="text-muted">
+                                    ${escapeHtml(tech.businessName)}
+                                </div>
+                            ` : ""}
+
+                            ${tech.rating ? `
+                                <div class="mt-2">
+                                    ⭐ ${Number(tech.rating).toFixed(1)} / 5
+                                </div>
+                            ` : ""}
+
+                        </div>
+                    ` : `
+                        <div class="technician-box mb-3">
+                            <strong>Technician not assigned yet.</strong>
+
+                            <p class="text-muted mb-0 mt-1">
+                                Technician details will appear after assignment.
+                            </p>
+                        </div>
+                    `}
+
+                    ${completed ? `
+
+                        ${isPerFootService ? `
+                            <div class="amount-box mb-3">
+
+                                <small class="text-muted">
+                                    Actual Borewell Depth
+                                </small>
+
+                                <h5 class="fw-bold mb-0 mt-1">
+                                    ${Number(booking.actualDepth || 0)} feet
+                                </h5>
+
+                            </div>
+                        ` : ""}
+
+                        <div class="final-bill mb-3">
+
+                            <small class="text-muted">Final Bill Amount</small>
+
+                            <div class="final-amount">
+                                ₹${finalAmount.toLocaleString("en-IN")}
+                            </div>
+
+                            <small class="text-success">
+                                ✓ Service completed
+                            </small>
+
+                        </div>
+
+                        <div class="amount-box">
+
+                            <small class="text-muted">Payment Status</small>
+
+                            <div class="fw-bold mt-1">
+                                ${isPaid ? "Payment completed" : "Payment pending"}
+                            </div>
+
+                        </div>
+
+                    ` : `
+
+                        <div class="amount-box">
+
+                            <small class="text-muted">
+                                Indicative Estimate
+                            </small>
+
+                            <h5 class="fw-bold mb-0 mt-1">
+                                ₹${Number(booking.estimatedAmount || 0).toLocaleString("en-IN")}
+                            </h5>
+
+                            <small class="text-muted">
+                                Final amount will be calculated after service completion.
+                            </small>
+
+                        </div>
+
+                    `}
+
+                </div>
+            </div>`;
+    }
+
+
+    // ==========================================
+    // FINAL BILL
+    // ==========================================
+
+    function openBill(id) {
+
+        const booking = customerBookings.find(
+            b => Number(b.bookingId) === Number(id)
+        );
+
+        if (!booking) {
+            alert("Booking details not found.");
+            return;
+        }
+
+        const service = booking.service || {};
+
+        const basePrice = Number(service.basePrice || 0);
+        const pricePerFoot = Number(service.pricePerFoot || 0);
+        const depth = Number(booking.actualDepth || 0);
+
+        const isPerFootService = pricePerFoot > 0;
+
+        const depthCharge = isPerFootService
+            ? depth * pricePerFoot
+            : 0;
+
+        const serviceCharge = basePrice + depthCharge;
+
+        const oneWayDistance = Number(booking.travelDistanceKm || 0);
+        const roundTripDistance = oneWayDistance * 2;
+
+        const transportRate = Number(booking.transportRatePerKm || 0);
+        const transportationCharge =
+            Number(booking.transportationCharge || 0);
+
+        const finalAmount = Number(booking.finalAmount || 0);
+
+        const paid =
+            String(booking.paymentStatus || "").toLowerCase() === "paid";
+
+        const money = value =>
+            "₹" + Number(value || 0).toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+        const calculatedTotal =
+            serviceCharge + transportationCharge;
+
+        const amountMismatch =
+            finalAmount > 0 &&
+            Math.abs(finalAmount - calculatedTotal) > 0.01;
+
+        document.getElementById("trackingTitle").textContent =
+            "Final Bill";
+
+        document.getElementById("trackingBookingId").textContent =
+            `Booking #${booking.bookingId}`;
+
+        document.getElementById("trackingContent").innerHTML = `
+
+            <div class="text-center mb-4">
+
+                <div style="font-size:45px">🧾</div>
+
+                <h4 class="fw-bold mt-2">BorewellCare</h4>
+
+                <p class="text-muted mb-0">
+                    Service Completion Bill
+                </p>
+
+            </div>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6">
+                    <div class="amount-box">
+                        <small class="text-muted">Service</small>
+
+                        <h6 class="fw-bold mb-0 mt-1">
+                            ${escapeHtml(service.serviceName || "Borewell Service")}
+                        </h6>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="amount-box">
+                        <small class="text-muted">Booking Date</small>
+
+                        <h6 class="fw-bold mb-0 mt-1">
+                            ${formatDate(booking.bookingDate)}
+                        </h6>
+                    </div>
+                </div>
+
+            </div>
+
+            <h6 class="fw-bold mb-3">
+                Service Cost Breakdown
+            </h6>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered align-middle bill-table">
+
+                    <tbody>
+
+                        <tr>
+                            <td>Base Service Price</td>
+                            <td class="text-end">${money(basePrice)}</td>
+                        </tr>
+
+                        ${isPerFootService ? `
+
+                            <tr>
+                                <td>Actual Borewell Depth</td>
+                                <td class="text-end">${depth} feet</td>
+                            </tr>
+
+                            <tr>
+                                <td>Rate Per Foot</td>
+                                <td class="text-end">
+                                    ${money(pricePerFoot)} / foot
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Depth-Based Work Charges</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        ${depth} × ${money(pricePerFoot)}
+                                    </small>
+                                </td>
+
+                                <td class="text-end fw-bold">
+                                    ${money(depthCharge)}
+                                </td>
+                            </tr>
+
+                        ` : `
+                            <tr>
+                                <td colspan="2">
+                                    <small class="text-muted">
+                                        This service uses a base service price.
+                                        No per-foot charge applies.
+                                    </small>
+                                </td>
+                            </tr>
+                        `}
+
+                        <tr>
+                            <td><strong>Service Charges</strong></td>
+                            <td class="text-end fw-bold">
+                                ${money(serviceCharge)}
+                            </td>
+                        </tr>
+
+                        <tr class="bill-section">
+                            <td colspan="2">
+                                Transportation Details
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Actual One-Way Distance</td>
+                            <td class="text-end">
+                                ${oneWayDistance.toFixed(2)} km
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Round-Trip Distance</td>
+                            <td class="text-end">
+                                ${roundTripDistance.toFixed(2)} km
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Transportation Rate</td>
+                            <td class="text-end">
+                                ${money(transportRate)} / km
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <strong>Transportation Charges</strong>
+                                <br>
+                                <small class="text-muted">
+                                    Round-trip transportation
+                                </small>
+                            </td>
+
+                            <td class="text-end fw-bold">
+                                ${money(transportationCharge)}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Calculated Total</strong></td>
+                            <td class="text-end fw-bold">
+                                ${money(calculatedTotal)}
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+            ${amountMismatch ? `
+                <div class="alert alert-warning mt-3">
+
+                    <strong>Bill calculation mismatch.</strong>
+
+                    <br>
+
+                    The breakdown totals ${money(calculatedTotal)},
+                    but the amount saved by the server is ${money(finalAmount)}.
+
+                    Please contact the administrator before payment.
+
+                </div>
+            ` : ""}
+
+            <div class="final-bill text-center mt-3">
+
+                <small class="text-muted">
+                    Final Payable Amount (Server Recorded)
+                </small>
+
+                <div class="final-amount">
+                    ${money(finalAmount)}
+                </div>
+
+            </div>
+
+            <div class="alert ${paid ? "alert-success" : "alert-info"} mt-4 mb-0">
+
+                <strong>Payment Status:</strong>
+
+                ${paid ? "Paid successfully" : "Payment pending"}
+
+            </div>
+
+            ${!paid &&
+                finalAmount > 0 &&
+                ["Completed", "Payment"].includes(booking.status) &&
+                !amountMismatch ? `
+
+                <button class="btn btn-success w-100 mt-3"
+                        onclick="initiatePayment(${booking.bookingId}, this)">
+
+                    Pay Now · ${money(finalAmount)}
+
+                </button>
+
+            ` : ""}
+
+            <button class="btn btn-outline-secondary w-100 mt-3"
+                    onclick="window.print()">
+
+                Print Bill
+
+            </button>
+
+        `;
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("trackingModal")
+        ).show();
+    }
+
+
+    // ==========================================
+    // COMMON FUNCTIONS
+    // ==========================================
+
+    function escapeHtml(value) {
+
+        const div = document.createElement("div");
+
+        div.textContent = value == null ? "" : String(value);
+
+        return div.innerHTML;
+    }
+
+
+    function getStatusClass(status) {
+
+        return ({
+            Requested: "status-requested",
+            Assigned: "status-assigned",
+            Accepted: "status-accepted",
+            "On The Way": "status-way",
+            "Work Started": "status-work",
+            Completed: "status-completed",
+            Payment: "status-payment",
+            Closed: "status-closed",
+            Cancelled: "status-cancelled"
+        })[status] || "status-requested";
+    }
+
+
+    function getStatusDescription(status) {
+
+        return ({
+            Requested: "Your service request has been received.",
+            Assigned: "A technician has been assigned.",
+            Accepted: "The technician accepted your request.",
+            "On The Way": "The technician is travelling to your location.",
+            "Work Started": "The technician has started the service.",
+            Completed: "The service has been completed."
+        })[status] || "";
+    }
+
+
+    function formatDate(dateString) {
+
+        if (!dateString) return "-";
+
+        const date = new Date(dateString);
+
+        return Number.isNaN(date.getTime())
+            ? "-"
+            : date.toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+    }
+
+
+    function logoutUser() {
+
+        [
+            "jwtToken",
+            "userId",
+            "userName",
+            "userRole"
+        ].forEach(key => sessionStorage.removeItem(key));
+
+        window.location.href = "/Home/Login";
+    }
+
+</script>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>

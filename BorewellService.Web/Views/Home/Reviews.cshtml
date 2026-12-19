@@ -1,0 +1,254 @@
+@{
+    ViewData["Title"] = "Reviews & Ratings";
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h2 class="fw-bold">⭐ Reviews & Ratings</h2>
+        <p class="text-muted">Rate your completed borewell services and share your experience.</p>
+    </div>
+
+    <div id="reviewMessage"></div>
+
+    <div id="bookingsList" class="row g-4">
+        <div class="col-12 text-center py-4">Loading your bookings...</div>
+    </div>
+</div>
+
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Rate Your Technician</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="reviewForm">
+                    <input type="hidden" id="reviewBookingId" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Rating</label>
+                        <select id="reviewRating" class="form-select" required>
+                            <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+                            <option value="4">⭐⭐⭐⭐ - Very Good</option>
+                            <option value="3">⭐⭐⭐ - Good</option>
+                            <option value="2">⭐⭐ - Fair</option>
+                            <option value="1">⭐ - Poor</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Your Comment</label>
+                        <textarea id="reviewComment" class="form-control"
+                                  rows="4" maxlength="1000" required
+                                  placeholder="Share your experience..."></textarea>
+                    </div>
+
+                    <button type="submit" id="submitReview" class="btn btn-primary w-100">
+                        Submit Review
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const API_URL = "https://localhost:7255";
+const token = sessionStorage.getItem("jwtToken");
+const userId = sessionStorage.getItem("userId");
+const role = sessionStorage.getItem("userRole");
+
+const list = document.getElementById("bookingsList");
+const message = document.getElementById("reviewMessage");
+
+function showMessage(text, type = "danger") {
+    message.replaceChildren();
+
+    const alert = document.createElement("div");
+    alert.className = "alert alert-" + type;
+    alert.textContent = text;
+    message.appendChild(alert);
+}
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(API_URL + url, {
+        ...options,
+        headers: {
+            "Accept": "application/json",
+            "Authorization": "Bearer " + token,
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
+            ...options.headers
+        }
+    });
+
+    if (!response.ok) {
+        let errorMessage = "API request failed: " + response.status;
+
+        try {
+            const error = await response.json();
+            errorMessage = error.message || errorMessage;
+        } catch {}
+
+        throw new Error(errorMessage);
+    }
+
+    return response.status === 204 ? null : response.json();
+}
+
+async function loadBookings() {
+    if (!token || role !== "Customer" || !userId) {
+        list.replaceChildren();
+        showMessage("Please log in using your customer account.");
+        return;
+    }
+
+    try {
+        const customers = await apiRequest("/api/Customers");
+        const customer = customers.find(
+            c => String(c.userId) === String(userId)
+        );
+
+        if (!customer) {
+            throw new Error("Your customer profile could not be found.");
+        }
+
+        const bookings = await apiRequest(
+            "/api/Bookings/customer/" + customer.customerId
+        );
+
+        const eligible = bookings.filter(
+            b => ["Completed", "Payment", "Closed"].includes(b.status)
+                && b.technicianId
+        );
+
+        const reviewed = await Promise.all(
+            eligible.map(async b => {
+                const result = await apiRequest(
+                    "/api/Reviews/booking/" + b.bookingId
+                );
+                return { bookingId: b.bookingId, exists: result.exists };
+            })
+        );
+
+        list.replaceChildren();
+
+        if (!bookings.length) {
+            list.innerHTML =
+                '<div class="col-12"><div class="alert alert-info">You have no bookings yet.</div></div>';
+            return;
+        }
+
+        bookings.forEach(b => {
+            const item = reviewed.find(x => x.bookingId === b.bookingId);
+            const canReview = item && !item.exists;
+            const alreadyReviewed = item && item.exists;
+
+            const card = document.createElement("div");
+            card.className = "col-md-6";
+
+            const body = document.createElement("div");
+            body.className = "card h-100 shadow-sm border-0";
+
+            const content = document.createElement("div");
+            content.className = "card-body";
+
+            const heading = document.createElement("h5");
+            heading.className = "fw-bold";
+            heading.textContent = b.service?.serviceName || "Borewell Service";
+
+            const booking = document.createElement("p");
+            booking.className = "text-muted mb-2";
+            booking.textContent = "Booking #" + b.bookingId;
+
+            const status = document.createElement("span");
+            status.className = "badge " +
+                (b.status === "Completed" ? "bg-success" : "bg-secondary");
+            status.textContent = b.status;
+
+            const technician = document.createElement("p");
+            technician.className = "mt-3 mb-3";
+            technician.textContent = "Technician: " +
+                (b.technician?.user?.fullName || "Assigned technician");
+
+            content.append(heading, booking, status, technician);
+
+            if (canReview) {
+                const button = document.createElement("button");
+                button.className = "btn btn-primary";
+                button.textContent = "⭐ Rate Technician";
+
+                button.addEventListener("click", () => {
+                    document.getElementById("reviewBookingId").value = b.bookingId;
+                    document.getElementById("reviewComment").value = "";
+                    document.getElementById("reviewRating").value = "5";
+
+                    bootstrap.Modal.getOrCreateInstance(
+                        document.getElementById("reviewModal")
+                    ).show();
+                });
+
+                content.appendChild(button);
+            } else if (alreadyReviewed) {
+                const badge = document.createElement("span");
+                badge.className = "badge bg-success";
+                badge.textContent = "✓ Review submitted";
+                content.appendChild(badge);
+            } else if (b.technicianId) {
+                const note = document.createElement("small");
+                note.className = "text-muted";
+                note.textContent = "A review can be submitted after completion.";
+                content.appendChild(note);
+            } else {
+                const note = document.createElement("small");
+                note.className = "text-muted";
+                note.textContent = "Waiting for technician assignment.";
+                content.appendChild(note);
+            }
+
+            body.appendChild(content);
+            card.appendChild(body);
+            list.appendChild(card);
+        });
+    } catch (error) {
+        console.error(error);
+        showMessage("Could not load bookings or reviews. " + error.message);
+    }
+}
+
+document.getElementById("reviewForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = document.getElementById("submitReview");
+    button.disabled = true;
+
+    try {
+        const result = await apiRequest("/api/Reviews", {
+            method: "POST",
+            body: JSON.stringify({
+                bookingId: Number(document.getElementById("reviewBookingId").value),
+                rating: Number(document.getElementById("reviewRating").value),
+                comment: document.getElementById("reviewComment").value.trim()
+            })
+        });
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("reviewModal")
+        ).hide();
+
+        showMessage(result.message || "Review submitted successfully!", "success");
+        await loadBookings();
+    } catch (error) {
+        console.error(error);
+        showMessage("Review submission failed. " + error.message);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+loadBookings();
+</script>
+}
+```

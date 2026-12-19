@@ -1,0 +1,1564 @@
+```cshtml
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="admin-dashboard container-fluid py-4 px-lg-4">
+
+    <!-- HEADER -->
+    <div class="admin-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <span class="section-label">BOREWELLCARE | ADMINISTRATION</span>
+            <h1 class="fw-bold mt-2 mb-1">Admin Dashboard</h1>
+            <p class="text-muted mb-0">Manage users, technicians, bookings, services and database backups.</p>
+        </div>
+        <div class="text-end">
+            <span class="admin-role-badge">Administrator</span>
+            <div class="small text-muted mt-2" id="adminName"></div>
+        </div>
+    </div>
+
+    <div id="loadingMessage" class="alert alert-info">Loading dashboard data...</div>
+    <div id="dashboardError" class="alert alert-danger d-none"></div>
+
+    <div id="dashboardContent" style="display:none;">
+
+        <!-- DASHBOARD STATISTICS -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="dashboard-card">
+                    <div class="dashboard-icon">👥</div>
+                    <div>
+                        <small>Total Users</small>
+                        <h3 id="totalUsers">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="dashboard-card">
+                    <div class="dashboard-icon">👨‍🔧</div>
+                    <div>
+                        <small>Technicians</small>
+                        <h3 id="totalTechnicians">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="dashboard-card">
+                    <div class="dashboard-icon">📋</div>
+                    <div>
+                        <small>Total Bookings</small>
+                        <h3 id="totalBookings">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="dashboard-card">
+                    <div class="dashboard-icon">💰</div>
+                    <div>
+                        <small>Total Revenue</small>
+                        <h3 id="totalRevenue">₹0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECONDARY STATISTICS -->
+        <div class="row g-3 mb-5">
+            <div class="col-6 col-lg-3">
+                <div class="admin-info-card">
+                    <small>Customers</small>
+                    <h3 id="totalCustomers">0</h3>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="admin-info-card">
+                    <small>Verified Technicians</small>
+                    <h3 id="verifiedTechnicians">0</h3>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="admin-info-card">
+                    <small>Pending Technicians</small>
+                    <h3 id="pendingTechnicians">0</h3>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="admin-info-card">
+                    <small>Active Bookings</small>
+                    <h3 id="activeBookings">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="section-heading">
+            <span class="section-label">ADMINISTRATION</span>
+            <h4>Quick Actions</h4>
+        </div>
+
+        <div class="row g-3 mb-5">
+            <div class="col-6 col-lg-3">
+                <button class="admin-action w-100" onclick="scrollToSection('usersSection')">
+                    <span>👥</span>
+                    <strong>Manage Users</strong>
+                    <small>View and manage users</small>
+                </button>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <button class="admin-action w-100" onclick="scrollToSection('techniciansSection')">
+                    <span>👨‍🔧</span>
+                    <strong>Manage Technicians</strong>
+                    <small>Verify service providers</small>
+                </button>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <button class="admin-action w-100" onclick="scrollToSection('bookingsSection')">
+                    <span>📋</span>
+                    <strong>Manage Bookings</strong>
+                    <small>Monitor service requests</small>
+                </button>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <button class="admin-action w-100" onclick="scrollToSection('servicesSection')">
+                    <span>🛠️</span>
+                    <strong>Manage Services</strong>
+                    <small>Add and edit services</small>
+                </button>
+            </div>
+        </div>
+
+        <!-- TECHNICIAN MANAGEMENT -->
+        <section id="techniciansSection" class="admin-section">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <span class="section-label">SERVICE PROVIDERS</span>
+                    <h4 class="fw-bold mb-0">Technician Management</h4>
+                </div>
+                <span class="status-badge pending" id="pendingBadge">0 Pending</span>
+            </div>
+
+            <div class="admin-table-card">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Technician</th>
+                                <th>Business</th>
+                                <th>Skills</th>
+                                <th>Area</th>
+                                <th>Rating</th>
+                                <th>Availability</th>
+                                <th>Verification</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="techniciansTable">
+                            <tr>
+                                <td colspan="8" class="text-center py-4">Loading technicians...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- USER MANAGEMENT -->
+        <section id="usersSection" class="admin-section">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <span class="section-label">ACCOUNT MANAGEMENT</span>
+                    <h4 class="fw-bold mb-0">User Management</h4>
+                </div>
+                <span class="text-muted" id="userCount">0 Users</span>
+            </div>
+
+            <div class="admin-table-card">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Registered</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr>
+                                <td colspan="7" class="text-center py-4">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOOKING MANAGEMENT -->
+        <section id="bookingsSection" class="admin-section">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <span class="section-label">SERVICE OPERATIONS</span>
+                    <h4 class="fw-bold mb-0">Booking Management</h4>
+                </div>
+                <span class="text-muted" id="bookingCount">0 Bookings</span>
+            </div>
+
+            <div class="admin-table-card">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Customer</th>
+                                <th>Technician</th>
+                                <th>Service</th>
+                                <th>Purpose</th>
+                                <th>Drilling Technique</th>
+                                <th>Property Type</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsTable">
+                            <tr>
+                                <td colspan="11" class="text-center py-4">Loading bookings...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICE MANAGEMENT -->
+        <section id="servicesSection" class="admin-section">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <div>
+                    <span class="section-label">SERVICE CATALOGUE</span>
+                    <h4 class="fw-bold mb-1">Service Management</h4>
+                    <span class="text-muted" id="serviceCount">0 Services</span>
+                </div>
+
+                <button class="btn btn-navy px-4" onclick="openAddServiceModal()">
+                    + Add Service
+                </button>
+            </div>
+
+            <div class="admin-table-card">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Description</th>
+                                <th>Base Price</th>
+                                <th>Price / Foot</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="servicesTable">
+                            <tr>
+                                <td colspan="6" class="text-center py-4">Loading services...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- DATABASE BACKUP MANAGEMENT -->
+        <section id="backupSection" class="admin-section">
+            <div class="mb-3">
+                <span class="section-label">DATA PROTECTION</span>
+                <h4 class="fw-bold mt-1">Database Backup Management</h4>
+                <p class="text-muted mb-0">Create database backups securely.</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="backup-card">
+                        <div class="backup-icon">🗄️</div>
+                        <h5 class="fw-bold">SQL Server Backup</h5>
+                        <p class="text-muted small">
+                            Create a SQL Server .bak backup of the database.
+                        </p>
+
+                        <button class="btn btn-navy w-100" id="sqlBackupButton"
+                                onclick="createBackup('sql')">
+                            Create SQL Backup
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="backup-card">
+                        <div class="backup-icon">📊</div>
+                        <h5 class="fw-bold">Excel Database Export</h5>
+                        <p class="text-muted small">
+                            Export database tables into separate Excel worksheets.
+                        </p>
+
+                        <button class="btn btn-outline-navy w-100" id="excelBackupButton"
+                                onclick="createBackup('excel')">
+                            Create Excel Backup
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="backupMessage" class="alert d-none"></div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h5 class="fw-bold mb-0">Backup History</h5>
+
+                <button class="btn btn-outline-navy btn-sm" onclick="loadBackups()">
+                    ↻ Refresh History
+                </button>
+            </div>
+
+            <div class="admin-table-card">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Type</th>
+                                <th>Created</th>
+                                <th>File Size</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backupsTable">
+                            <tr>
+                                <td colspan="4" class="text-center py-4">Loading backup history...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <p class="text-muted small mt-2">
+                SQL backups can be used for database restoration. Excel backups are data exports
+                and are not directly restorable as SQL databases.
+            </p>
+        </section>
+
+    </div>
+</div>
+
+<!-- ADD / EDIT SERVICE MODAL -->
+<div id="serviceModal" class="custom-modal">
+    <div class="custom-modal-content">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="section-label">SERVICE SETTINGS</span>
+                <h4 class="fw-bold mb-0" id="serviceModalTitle">Add New Service</h4>
+            </div>
+
+            <button type="button" class="btn-close" onclick="closeServiceModal()"></button>
+        </div>
+
+        <form id="serviceForm">
+            <input type="hidden" id="serviceId">
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Service Name *</label>
+                <input type="text" id="serviceName" class="form-control"
+                       maxlength="150" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Description</label>
+                <textarea id="serviceDescription" class="form-control"
+                          rows="3" maxlength="1000"></textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Base Price (₹) *</label>
+                    <input type="number" id="serviceBasePrice" class="form-control"
+                           min="0" step="0.01" value="0" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Price Per Foot (₹) *</label>
+                    <input type="number" id="servicePricePerFoot" class="form-control"
+                           min="0" step="0.01" value="0" required>
+                </div>
+            </div>
+
+            <div class="alert alert-info small">
+                These prices are saved in the database. Booking and billing calculations
+                must use the saved service prices.
+            </div>
+
+            <div id="serviceFormError" class="alert alert-danger d-none"></div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <button type="button" class="btn btn-light border"
+                        onclick="closeServiceModal()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn btn-navy" id="saveServiceButton">
+                    Save Service
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    :root {
+        --navy: #142d4e;
+        --navy-dark: #0d2038;
+        --navy-light: #eaf0f7;
+        --text-dark: #243449;
+        --text-muted: #718096;
+        --border: #e2e8f0;
+        --surface: #ffffff;
+        --page-bg: #f4f7fb;
+    }
+
+    .admin-dashboard {
+        color: var(--text-dark);
+    }
+
+    .admin-header h1 {
+        color: var(--navy-dark);
+        font-size: 30px;
+    }
+
+    .section-label {
+        color: #55769d;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+    }
+
+    .admin-role-badge {
+        display: inline-block;
+        background: var(--navy);
+        color: #fff;
+        padding: 9px 17px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .3px;
+    }
+
+    .dashboard-card,
+    .admin-info-card,
+    .admin-table-card,
+    .backup-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        box-shadow: 0 3px 12px rgba(15, 35, 60, .035);
+    }
+
+    .dashboard-card {
+        padding: 21px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        height: 100%;
+        transition: .2s ease;
+    }
+
+        .dashboard-card:hover,
+        .admin-info-card:hover {
+            border-color: #b8c9dc;
+            box-shadow: 0 6px 18px rgba(15, 35, 60, .07);
+        }
+
+        .dashboard-card h3,
+        .admin-info-card h3 {
+            font-weight: 750;
+            font-size: 25px;
+            color: var(--navy-dark);
+            margin: 5px 0 0;
+        }
+
+        .dashboard-card small,
+        .admin-info-card small {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+    .dashboard-icon {
+        width: 49px;
+        height: 49px;
+        border-radius: 12px;
+        background: var(--navy-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .admin-info-card {
+        padding: 20px;
+        height: 100%;
+        transition: .2s ease;
+    }
+
+    .section-heading {
+        margin-bottom: 15px;
+    }
+
+        .section-heading h4 {
+            color: var(--navy-dark);
+            font-weight: 750;
+            margin-top: 4px;
+        }
+
+    .admin-action {
+        border: 1px solid var(--border);
+        background: #fff;
+        border-radius: 13px;
+        padding: 20px;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        height: 100%;
+        transition: .2s ease;
+    }
+
+        .admin-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(15, 35, 60, .09);
+            border-color: var(--navy);
+            background: #fbfcfe;
+        }
+
+        .admin-action span {
+            font-size: 25px;
+            margin-bottom: 5px;
+        }
+
+        .admin-action strong {
+            color: var(--navy);
+            font-size: 15px;
+        }
+
+        .admin-action small {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+    .admin-section {
+        margin-bottom: 45px;
+        scroll-margin-top: 25px;
+    }
+
+        .admin-section h4 {
+            color: var(--navy-dark);
+        }
+
+    .admin-table-card {
+        overflow: hidden;
+    }
+
+        .admin-table-card .table {
+            min-width: 1100px;
+        }
+
+        .admin-table-card thead {
+            background: #edf2f7;
+        }
+
+        .admin-table-card th {
+            font-size: 12px;
+            color: #52657c;
+            font-weight: 750;
+            white-space: nowrap;
+            padding: 15px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .admin-table-card td {
+            font-size: 13px;
+            color: #34465c;
+            padding: 14px 16px;
+            border-color: #edf1f5;
+        }
+
+        .admin-table-card tbody tr:hover {
+            background: #f8fafd;
+        }
+
+        .admin-table-card .btn {
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+    .btn-navy {
+        background: var(--navy);
+        color: #fff;
+        border: 1px solid var(--navy);
+        border-radius: 7px;
+        font-weight: 650;
+        transition: .2s ease;
+    }
+
+        .btn-navy:hover {
+            background: var(--navy-dark);
+            border-color: var(--navy-dark);
+            color: #fff;
+        }
+
+    .btn-outline-navy {
+        color: var(--navy);
+        border: 1px solid var(--navy);
+        background: transparent;
+        border-radius: 7px;
+        font-weight: 650;
+    }
+
+        .btn-outline-navy:hover {
+            color: #fff;
+            background: var(--navy);
+            border-color: var(--navy);
+        }
+
+    .status-badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 7px 12px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+    .backup-card {
+        padding: 25px;
+        height: 100%;
+        transition: .2s ease;
+    }
+
+        .backup-card:hover {
+            border-color: #b8c9dc;
+            box-shadow: 0 6px 18px rgba(15, 35, 60, .07);
+        }
+
+    .backup-icon {
+        font-size: 34px;
+        margin-bottom: 12px;
+    }
+
+    .backup-card h5 {
+        color: var(--navy-dark);
+    }
+
+    .custom-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(8, 23, 42, .65);
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+    }
+
+    .custom-modal-content {
+        background: #fff;
+        width: 100%;
+        max-width: 550px;
+        padding: 28px;
+        border-radius: 14px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, .2);
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+        .custom-modal-content h4 {
+            color: var(--navy-dark);
+        }
+
+        .custom-modal-content .form-control {
+            border-radius: 7px;
+            border-color: #d9e1eb;
+            padding: 10px 12px;
+        }
+
+            .custom-modal-content .form-control:focus {
+                border-color: var(--navy);
+                box-shadow: 0 0 0 .2rem rgba(20, 45, 78, .12);
+            }
+
+    body.modal-open {
+        overflow: hidden;
+    }
+
+    @@media (max-width: 767px) {
+        .admin-header h1 {
+            font-size: 24px;
+        }
+
+        .dashboard-card {
+            padding: 14px;
+            gap: 10px;
+        }
+
+        .dashboard-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 19px;
+        }
+
+        .dashboard-card h3,
+        .admin-info-card h3 {
+            font-size: 21px;
+        }
+
+        .admin-action {
+            padding: 15px;
+        }
+
+        .custom-modal-content {
+            padding: 20px;
+        }
+    }
+</style>
+
+<script>
+    const API_URL = "https://localhost:7255";
+
+    let adminToken = sessionStorage.getItem("jwtToken");
+    let adminRole = sessionStorage.getItem("userRole");
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if (!adminToken || adminRole !== "Admin") {
+            window.location.href = "/Home/Login";
+            return;
+        }
+
+        document.getElementById("adminName").textContent =
+            sessionStorage.getItem("userName") || "Administrator";
+
+        loadAdminDashboard();
+    });
+
+    async function apiRequest(url, options = {}) {
+        const headers = {
+            "Accept": "application/json",
+            "Authorization": "Bearer " + adminToken,
+            ...(options.headers || {})
+        };
+
+        if (options.body) {
+            headers["Content-Type"] = "application/json";
+        }
+
+        const response = await fetch(API_URL + url, {
+            ...options,
+            headers
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            sessionStorage.removeItem("jwtToken");
+            sessionStorage.removeItem("userId");
+            sessionStorage.removeItem("userName");
+            sessionStorage.removeItem("userRole");
+
+            window.location.href = "/Home/Login";
+
+            throw new Error("Your session has expired or you are not authorized.");
+        }
+
+        const responseText = await response.text();
+        let data = null;
+
+        if (responseText) {
+            try {
+                data = JSON.parse(responseText);
+            } catch {
+                data = responseText;
+            }
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data?.message ||
+                data?.title ||
+                (typeof data === "string" ? data : null) ||
+                "API request failed. Status: " + response.status
+            );
+        }
+
+        return data;
+    }
+
+    // LOAD ADMIN DASHBOARD
+    async function loadAdminDashboard() {
+        try {
+            const dashboard = await apiRequest("/api/Admin/dashboard");
+
+            updateDashboardStatistics(dashboard);
+
+            document.getElementById("dashboardContent").style.display = "block";
+            document.getElementById("loadingMessage").style.display = "none";
+
+            const results = await Promise.allSettled([
+                loadUsers(),
+                loadTechnicians(),
+                loadBookings(),
+                loadServices(),
+                loadBackups()
+            ]);
+
+            const names = ["Users", "Technicians", "Bookings", "Services", "Backup History"];
+
+            const failed = results
+                .map((result, index) => ({
+                    result,
+                    name: names[index]
+                }))
+                .filter(item => item.result.status === "rejected");
+
+            if (failed.length) {
+                showDashboardError(
+                    failed.map(item =>
+                        item.name + ": " + item.result.reason.message
+                    ).join(" | ")
+                );
+            }
+        } catch (error) {
+            console.error(error);
+
+            document.getElementById("loadingMessage").className = "alert alert-danger";
+            document.getElementById("loadingMessage").textContent =
+                "Unable to load dashboard: " + error.message;
+        }
+    }
+
+    // UPDATE DASHBOARD STATISTICS
+    function updateDashboardStatistics(dashboard) {
+        document.getElementById("totalUsers").textContent = dashboard.totalUsers ?? 0;
+        document.getElementById("totalCustomers").textContent = dashboard.totalCustomers ?? 0;
+        document.getElementById("totalTechnicians").textContent = dashboard.totalTechnicians ?? 0;
+        document.getElementById("verifiedTechnicians").textContent = dashboard.verifiedTechnicians ?? 0;
+        document.getElementById("pendingTechnicians").textContent = dashboard.pendingTechnicians ?? 0;
+        document.getElementById("totalBookings").textContent = dashboard.totalBookings ?? 0;
+        document.getElementById("activeBookings").textContent = dashboard.activeBookings ?? 0;
+        document.getElementById("totalRevenue").textContent = formatCurrency(dashboard.totalRevenue);
+
+        document.getElementById("pendingBadge").textContent =
+            (dashboard.pendingTechnicians ?? 0) + " Pending";
+    }
+
+    // REFRESH DASHBOARD STATISTICS
+    async function refreshDashboardStatistics() {
+        const dashboard = await apiRequest("/api/Admin/dashboard");
+        updateDashboardStatistics(dashboard);
+    }
+
+    // USER MANAGEMENT
+    async function loadUsers() {
+        const users = await apiRequest("/api/Admin/users");
+
+        if (!Array.isArray(users)) {
+            throw new Error("Invalid users response.");
+        }
+
+        document.getElementById("userCount").textContent = users.length + " Users";
+
+        const table = document.getElementById("usersTable");
+
+        if (!users.length) {
+            table.innerHTML =
+                '<tr><td colspan="7" class="text-center py-4">No users found.</td></tr>';
+            return;
+        }
+
+        table.innerHTML = users.map(user => {
+            const status = user.isActive
+                ? '<span class="badge bg-success">Active</span>'
+                : '<span class="badge bg-secondary">Inactive</span>';
+
+            const action = user.role === "Admin"
+                ? '<span class="text-muted small">Protected</span>'
+                : user.isActive
+                    ? `<button class="btn btn-sm btn-outline-danger"
+                               onclick="changeUserStatus(${Number(user.userId)}, false)">
+                           Deactivate
+                       </button>`
+                    : `<button class="btn btn-sm btn-outline-success"
+                               onclick="changeUserStatus(${Number(user.userId)}, true)">
+                           Activate
+                       </button>`;
+
+            return `
+                <tr>
+                    <td class="fw-semibold">${escapeHtml(user.fullName)}</td>
+                    <td>${escapeHtml(user.email)}</td>
+                    <td>${escapeHtml(user.phoneNumber || "-")}</td>
+                    <td>${escapeHtml(user.role)}</td>
+                    <td>${status}</td>
+                    <td>${formatDate(user.createdAt)}</td>
+                    <td>${action}</td>
+                </tr>`;
+        }).join("");
+    }
+
+    // TECHNICIAN MANAGEMENT
+    async function loadTechnicians() {
+        const technicians = await apiRequest("/api/Admin/technicians");
+
+        if (!Array.isArray(technicians)) {
+            throw new Error("Invalid technicians response.");
+        }
+
+        const table = document.getElementById("techniciansTable");
+
+        if (!technicians.length) {
+            table.innerHTML =
+                '<tr><td colspan="8" class="text-center py-4">No technicians found.</td></tr>';
+            return;
+        }
+
+        table.innerHTML = technicians.map(t => {
+            const verification = t.isVerified
+                ? '<span class="badge bg-success">Verified</span>'
+                : '<span class="badge bg-warning text-dark">Pending</span>';
+
+            const availability = t.isAvailable
+                ? '<span class="badge bg-success">Online</span>'
+                : '<span class="badge bg-secondary">Offline</span>';
+
+            const action = t.isVerified
+                ? `<button class="btn btn-sm btn-outline-danger"
+                           onclick="changeTechnicianVerification(${Number(t.technicianId)}, false)">
+                       Unverify
+                   </button>`
+                : `<button class="btn btn-sm btn-success"
+                           onclick="changeTechnicianVerification(${Number(t.technicianId)}, true)">
+                       Verify
+                   </button>`;
+
+            return `
+                <tr>
+                    <td>
+                        <div class="fw-semibold">${escapeHtml(t.fullName)}</div>
+                        <small class="text-muted">${escapeHtml(t.phoneNumber || "-")}</small>
+                    </td>
+                    <td>${escapeHtml(t.businessName || "-")}</td>
+                    <td>${escapeHtml(t.skills || "-")}</td>
+                    <td>${escapeHtml(t.serviceArea || "-")}</td>
+                    <td>⭐ ${Number(t.rating || 0).toFixed(1)}</td>
+                    <td>${availability}</td>
+                    <td>${verification}</td>
+                    <td>${action}</td>
+                </tr>`;
+        }).join("");
+    }
+
+    // BOOKING MANAGEMENT
+    async function loadBookings() {
+        const bookings = await apiRequest("/api/Admin/bookings");
+
+        if (!Array.isArray(bookings)) {
+            throw new Error("Invalid bookings response.");
+        }
+
+        document.getElementById("bookingCount").textContent =
+            bookings.length + " Bookings";
+
+        const table = document.getElementById("bookingsTable");
+
+        if (!bookings.length) {
+            table.innerHTML =
+                '<tr><td colspan="11" class="text-center py-4">No bookings found.</td></tr>';
+            return;
+        }
+
+        table.innerHTML = bookings.map(b => {
+            const status = String(b.status || "");
+            const cannotCancel = ["Completed", "Closed", "Payment", "Cancelled"]
+                .includes(status);
+
+            const action = cannotCancel
+                ? '<span class="text-muted small">Not available</span>'
+                : `<button class="btn btn-sm btn-outline-danger"
+                           onclick="cancelBooking(${Number(b.bookingId)})">
+                       Cancel
+                   </button>`;
+
+            return `
+                <tr>
+                    <td class="fw-semibold">
+                        #BW${String(b.bookingId).padStart(4, "0")}
+                    </td>
+                    <td>${escapeHtml(b.customerName || "-")}</td>
+                    <td>${escapeHtml(b.technicianName || "Not Assigned")}</td>
+                    <td>${escapeHtml(b.serviceName || "-")}</td>
+                    <td>
+                        <span class="fw-semibold">
+                            ${escapeHtml(b.purposeOfBorewell || "Not specified")}
+                        </span>
+                    </td>
+                    <td>${escapeHtml(b.drillingTechnique || "Not specified")}</td>
+                    <td>${escapeHtml(b.propertyType || "Not specified")}</td>
+                    <td>${formatDate(b.bookingDate)}</td>
+                    <td>${formatCurrency(b.finalAmount || b.estimatedAmount || 0)}</td>
+                    <td>${getStatusBadge(status)}</td>
+                    <td>${action}</td>
+                </tr>`;
+        }).join("");
+    }
+
+    // CANCEL BOOKING - ADMIN
+    async function cancelBooking(bookingId) {
+        const reason = prompt(
+            "Enter the reason for cancelling Booking #BW" +
+            String(bookingId).padStart(4, "0") + ":"
+        );
+
+        if (reason === null) {
+            return;
+        }
+
+        const cancellationReason = reason.trim();
+
+        if (!cancellationReason) {
+            alert("Cancellation reason is required.");
+            return;
+        }
+
+        if (cancellationReason.length > 1000) {
+            alert("Cancellation reason cannot exceed 1000 characters.");
+            return;
+        }
+
+        const confirmed = confirm(
+            "Are you sure you want to cancel Booking #BW" +
+            String(bookingId).padStart(4, "0") +
+            "?\n\nReason: " + cancellationReason
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            await apiRequest(`/api/Bookings/${bookingId}`, {
+                method: "DELETE",
+                body: JSON.stringify({
+                    reason: cancellationReason
+                })
+            });
+
+            alert("Booking cancelled successfully.");
+
+            await loadBookings();
+            await refreshDashboardStatistics();
+
+        } catch (error) {
+            alert("Unable to cancel booking: " + error.message);
+        }
+    }
+
+    // SERVICE MANAGEMENT
+    async function loadServices() {
+        const services = await apiRequest("/api/Admin/services");
+
+        if (!Array.isArray(services)) {
+            throw new Error("Invalid services response.");
+        }
+
+        document.getElementById("serviceCount").textContent =
+            services.length + " Services";
+
+        const table = document.getElementById("servicesTable");
+
+        if (!services.length) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-4">
+                        No services found. Add your first service.
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        table.innerHTML = services.map(s => {
+            const id = Number(s.serviceId);
+
+            const status = s.isActive
+                ? '<span class="badge bg-success">Active</span>'
+                : '<span class="badge bg-secondary">Inactive</span>';
+
+            const action = s.isActive
+                ? `<button class="btn btn-sm btn-outline-danger"
+                           onclick="changeServiceStatus(${id}, false)">
+                       Deactivate
+                   </button>`
+                : `<div class="d-flex gap-2 flex-wrap">
+                       <button class="btn btn-sm btn-outline-success"
+                               onclick="changeServiceStatus(${id}, true)">
+                           Activate
+                       </button>
+                       <button class="btn btn-sm btn-danger"
+                               onclick="deleteService(${id})">
+                           Delete
+                       </button>
+                   </div>`;
+
+            return `
+                <tr>
+                    <td class="fw-semibold">${escapeHtml(s.serviceName)}</td>
+                    <td>${escapeHtml(s.description || "-")}</td>
+                    <td>${formatCurrency(s.basePrice)}</td>
+                    <td>${formatCurrency(s.pricePerFoot)}</td>
+                    <td>${status}</td>
+                    <td>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-sm btn-primary"
+                                    onclick="openEditServiceModal(${id})">
+                                Edit
+                            </button>
+                            ${action}
+                        </div>
+                    </td>
+                </tr>`;
+        }).join("");
+    }
+
+    // OPEN ADD SERVICE MODAL
+    function openAddServiceModal() {
+        document.getElementById("serviceForm").reset();
+        document.getElementById("serviceId").value = "";
+        document.getElementById("serviceBasePrice").value = "0";
+        document.getElementById("servicePricePerFoot").value = "0";
+
+        document.getElementById("serviceModalTitle").textContent = "Add New Service";
+        document.getElementById("saveServiceButton").textContent = "Add Service";
+        document.getElementById("serviceFormError").classList.add("d-none");
+
+        showServiceModal();
+    }
+
+    // OPEN EDIT SERVICE MODAL
+    async function openEditServiceModal(id) {
+        try {
+            const services = await apiRequest("/api/Admin/services");
+
+            const service = services.find(
+                s => Number(s.serviceId) === Number(id)
+            );
+
+            if (!service) {
+                alert("Service not found.");
+                return;
+            }
+
+            document.getElementById("serviceId").value = service.serviceId;
+            document.getElementById("serviceName").value = service.serviceName || "";
+            document.getElementById("serviceDescription").value = service.description || "";
+            document.getElementById("serviceBasePrice").value = service.basePrice ?? 0;
+            document.getElementById("servicePricePerFoot").value = service.pricePerFoot ?? 0;
+
+            document.getElementById("serviceModalTitle").textContent = "Edit Service";
+            document.getElementById("saveServiceButton").textContent = "Save Changes";
+            document.getElementById("serviceFormError").classList.add("d-none");
+
+            showServiceModal();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    function showServiceModal() {
+        document.getElementById("serviceModal").style.display = "flex";
+        document.body.classList.add("modal-open");
+    }
+
+    function closeServiceModal() {
+        document.getElementById("serviceModal").style.display = "none";
+        document.body.classList.remove("modal-open");
+    }
+
+    // SAVE SERVICE
+    document.getElementById("serviceForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const id = document.getElementById("serviceId").value;
+
+        const serviceData = {
+            serviceName: document.getElementById("serviceName").value.trim(),
+            description: document.getElementById("serviceDescription").value.trim(),
+            basePrice: Number(document.getElementById("serviceBasePrice").value),
+            pricePerFoot: Number(document.getElementById("servicePricePerFoot").value)
+        };
+
+        const errorBox = document.getElementById("serviceFormError");
+        const saveButton = document.getElementById("saveServiceButton");
+
+        if (!serviceData.serviceName ||
+            !Number.isFinite(serviceData.basePrice) ||
+            serviceData.basePrice < 0 ||
+            !Number.isFinite(serviceData.pricePerFoot) ||
+            serviceData.pricePerFoot < 0) {
+
+            errorBox.textContent =
+                "Enter a valid service name and non-negative prices.";
+
+            errorBox.classList.remove("d-none");
+            return;
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+        errorBox.classList.add("d-none");
+
+        try {
+            if (id) {
+                await apiRequest(`/api/Admin/services/${id}`, {
+                    method: "PUT",
+                    body: JSON.stringify(serviceData)
+                });
+            } else {
+                await apiRequest("/api/Admin/services", {
+                    method: "POST",
+                    body: JSON.stringify(serviceData)
+                });
+            }
+
+            closeServiceModal();
+
+            await loadServices();
+
+            alert(id
+                ? "Service updated successfully."
+                : "Service added successfully.");
+
+        } catch (error) {
+            errorBox.textContent = error.message;
+            errorBox.classList.remove("d-none");
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = id ? "Save Changes" : "Add Service";
+        }
+    });
+
+    // TECHNICIAN VERIFICATION
+    async function changeTechnicianVerification(id, verify) {
+        const action = verify ? "verify" : "remove verification from";
+
+        if (!confirm("Are you sure you want to " + action + " this technician?")) {
+            return;
+        }
+
+        try {
+            await apiRequest(
+                `/api/Admin/technicians/${id}/${verify ? "verify" : "unverify"}`,
+                { method: "PUT" }
+            );
+
+            await Promise.all([
+                loadTechnicians(),
+                refreshDashboardStatistics()
+            ]);
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    // USER ACTIVATION / DEACTIVATION
+    async function changeUserStatus(id, activate) {
+        const action = activate ? "activate" : "deactivate";
+
+        if (!confirm("Are you sure you want to " + action + " this user?")) {
+            return;
+        }
+
+        try {
+            await apiRequest(
+                `/api/Admin/users/${id}/${activate ? "activate" : "deactivate"}`,
+                { method: "PUT" }
+            );
+
+            await loadUsers();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    // SERVICE ACTIVATION / DEACTIVATION
+    async function changeServiceStatus(id, activate) {
+        const action = activate ? "activate" : "deactivate";
+
+        if (!confirm("Are you sure you want to " + action + " this service?")) {
+            return;
+        }
+
+        try {
+            await apiRequest(
+                `/api/Admin/services/${id}/${activate ? "activate" : "deactivate"}`,
+                { method: "PUT" }
+            );
+
+            await loadServices();
+
+            alert(
+                "Service " +
+                (activate ? "activated" : "deactivated") +
+                " successfully."
+            );
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    // DELETE INACTIVE SERVICE
+    async function deleteService(id) {
+        const confirmed = confirm(
+            "Are you sure you want to permanently delete this service?\n\n" +
+            "This action cannot be undone."
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await apiRequest(`/api/Admin/services/${id}`, {
+                method: "DELETE"
+            });
+
+            await loadServices();
+
+            alert("Service deleted successfully.");
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    // CREATE SQL OR EXCEL BACKUP
+    async function createBackup(type) {
+        const button = document.getElementById(
+            type === "sql" ? "sqlBackupButton" : "excelBackupButton"
+        );
+
+        const originalText = button.textContent;
+
+        if (!confirm(
+            "Create a new " +
+            (type === "sql" ? "SQL Server" : "Excel") +
+            " backup now?"
+        )) {
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Creating backup...";
+
+        showBackupMessage("Creating backup. Please wait...", "info");
+
+        try {
+            const result = await apiRequest(`/api/Admin/backups/${type}`, {
+                method: "POST"
+            });
+
+            showBackupMessage(
+                result?.message || result?.fileName
+                    ? (result.message || "Backup created: " + result.fileName)
+                    : "Backup created successfully.",
+                "success"
+            );
+
+            await loadBackups();
+
+        } catch (error) {
+            showBackupMessage("Backup failed: " + error.message, "danger");
+        } finally {
+            button.disabled = false;
+            button.textContent = originalText;
+        }
+    }
+
+    // LOAD BACKUP HISTORY
+    async function loadBackups() {
+        const table = document.getElementById("backupsTable");
+
+        try {
+            const backups = await apiRequest("/api/Admin/backups");
+
+            if (!Array.isArray(backups)) {
+                throw new Error("Invalid backup history response.");
+            }
+
+            if (!backups.length) {
+                table.innerHTML =
+                    '<tr><td colspan="4" class="text-center py-4">No backups available yet.</td></tr>';
+                return;
+            }
+
+            table.innerHTML = backups.map(backup => {
+                const fileName = String(backup.fileName || "");
+                const type = String(backup.type || "").toUpperCase();
+
+                const size = backup.sizeMB != null
+                    ? Number(backup.sizeMB).toFixed(2) + " MB"
+                    : formatBytes(backup.sizeBytes);
+
+                return `
+                    <tr>
+                        <td class="fw-semibold">${escapeHtml(fileName)}</td>
+                        <td>
+                            <span class="badge ${type === "SQL" ? "bg-primary" : "bg-success"}">
+                                ${escapeHtml(type)}
+                            </span>
+                        </td>
+                        <td>${formatDateTime(backup.createdAt)}</td>
+                        <td>${size}</td>
+                    </tr>`;
+            }).join("");
+
+        } catch (error) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center text-danger py-4">
+                        ${escapeHtml(error.message)}
+                    </td>
+                </tr>`;
+
+            throw error;
+        }
+    }
+
+    // BACKUP MESSAGE
+    function showBackupMessage(message, type) {
+        const box = document.getElementById("backupMessage");
+
+        box.className = "alert alert-" + type;
+        box.textContent = message;
+    }
+
+    // FORMAT FILE SIZE
+    function formatBytes(bytes) {
+        const value = Number(bytes || 0);
+
+        if (value < 1024) return value + " B";
+        if (value < 1024 * 1024) return (value / 1024).toFixed(2) + " KB";
+
+        return (value / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    // SCROLL TO SECTION
+    function scrollToSection(id) {
+        document.getElementById(id)?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    // FORMAT CURRENCY
+    function formatCurrency(value) {
+        const amount = Number(value);
+
+        return "₹" + (Number.isFinite(amount) ? amount : 0).toLocaleString("en-IN", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });
+    }
+
+    // FORMAT DATE
+    function formatDate(value) {
+        if (!value) return "-";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "-";
+
+        return date.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    // FORMAT DATE AND TIME
+    function formatDateTime(value) {
+        if (!value) return "-";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "-";
+
+        return date.toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    // BOOKING STATUS BADGES
+    function getStatusBadge(status) {
+        const badges = {
+            "Requested": "bg-warning text-dark",
+            "Assigned": "bg-info text-dark",
+            "Accepted": "bg-primary",
+            "On The Way": "bg-primary",
+            "Work Started": "bg-primary",
+            "Completed": "bg-success",
+            "Payment": "bg-success",
+            "Closed": "bg-success",
+            "Cancelled": "bg-danger"
+        };
+
+        const badgeClass = badges[status] || "bg-secondary";
+
+        return `<span class="badge ${badgeClass}">${escapeHtml(status || "Unknown")}</span>`;
+    }
+
+    // HTML ENCODING
+    function escapeHtml(value) {
+        if (value === null || value === undefined) return "";
+
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    // DASHBOARD ERROR
+    function showDashboardError(message) {
+        const box = document.getElementById("dashboardError");
+
+        box.textContent = message;
+        box.classList.remove("d-none");
+    }
+</script>
+```
